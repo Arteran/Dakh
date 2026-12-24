@@ -114,7 +114,7 @@ export const outage: Section = {
       <div class="outage__control">
         <button class="btn" type="button"></button>
         <p class="note" role="status"></p>
-        <p class="outage__small">Приклад для дому з батареєю. На скільки вистачить заряду, залежить від її ємності та&nbsp;ввімкнених приладів.</p>
+        <p class="outage__small">Батарея є в пакеті «Автономний». На скільки вистачить заряду, залежить від її ємності та&nbsp;ввімкнених приладів.</p>
       </div>
       <div class="outage__tags" aria-hidden="true"><span class="tag tag--lead" data-at="battery" hidden></span>${DEVICES.map(([at, name]) => `<span class="tag tag--lead" data-at="${at}" hidden>${name}</span>`).join('')}</div>
     </div>`,
