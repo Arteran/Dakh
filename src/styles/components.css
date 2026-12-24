@@ -1,0 +1,99 @@
+/* .is-hover, .is-active and .is-focus only freeze a state for styleguide.html */
+
+.lead { margin: 0 0 var(--s4); max-width: 34em; font-size: var(--fs-lead); line-height: 1.5; text-wrap: pretty; }
+.time { margin: 0 0 var(--s3); font-size: var(--fs-time); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+
+/* Button. By day it is dark like a panel and the sun rolls over it on hover; by night it is the light itself */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s3);
+  min-height: var(--control); padding: var(--s3) 28px; border: 0; border-radius: 0;
+  font: 700 var(--fs-m)/1.2 var(--font); text-align: center; text-decoration: none; cursor: pointer;
+  color: var(--btn-text);
+  background: linear-gradient(105deg, var(--btn-hover) 50%, var(--btn) 50%) 100% 0 / 250% 100% no-repeat;
+  transition: background-position .38s var(--ease), color .2s, translate .12s;
+}
+.btn.is-hover { background-position: 0 0; color: var(--ink); }
+@media (hover: hover) { .btn:hover { background-position: 0 0; color: var(--ink); } }
+.btn:active, .btn.is-active { translate: 0 3px; background-position: 0 0; color: var(--ink); }
+.btn--quiet { --btn: transparent; --btn-text: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+.btn--quiet { --btn-hover: var(--sun); }
+.btn:disabled, .btn[aria-disabled='true'] { background: var(--off); color: var(--off-text); box-shadow: none; translate: none; cursor: not-allowed; }
+.btn.is-focus, .choice.is-focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Field: label, control, hint. aria-invalid="true" on the control turns the whole field into its error state */
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 600; }
+.field :is(input, select, textarea) {
+  width: 100%; min-height: var(--control); padding: 14px 16px; border: 0; border-radius: 0; appearance: none;
+  font: 500 var(--fs-m)/1.4 var(--font); color: var(--text); background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .15s;
+}
+.field ::placeholder { color: var(--text-soft); opacity: 1; }
+.field :is(input, select, textarea):hover, .field .is-hover { box-shadow: inset 0 0 0 2px var(--line); }
+.field :is(input, select, textarea):focus-visible, .field .is-focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: none; }
+.field :is(input, select, textarea)[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--error); }
+.field :is(input, select, textarea):disabled { background: var(--off); color: var(--off-text); box-shadow: none; cursor: not-allowed; }
+.field__hint { margin: 0; font-size: var(--fs-s); color: var(--text-soft); }
+.field:has([aria-invalid='true']) .field__hint { color: var(--error); font-weight: 600; }
+
+/* Choice: a large selectable row */
+.choices { display: grid; gap: var(--s3); }
+.choice {
+  display: grid; grid-template-columns: 24px 1fr auto; gap: 2px var(--s4); align-items: center;
+  width: 100%; min-height: 84px; padding: 16px var(--s4); border: 0; border-radius: 0;
+  font: 400 var(--fs-m)/1.4 var(--font); text-align: left; color: var(--text); cursor: pointer;
+  background: linear-gradient(105deg, var(--sun) 50%, var(--surface) 50%) 100% 0 / 250% 100% no-repeat;
+  transition: background-position .45s var(--ease), color .2s, translate .12s;
+}
+.choice::before { content: ''; width: 24px; height: 24px; box-shadow: inset 0 0 0 2px var(--line); }
+.choice__body { min-width: 0; }
+.choice__title { display: block; font-size: var(--fs-l); font-weight: 700; line-height: 1.25; }
+.choice__value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.choice.is-hover { --surface: var(--surface-hover); }
+@media (hover: hover) { .choice:hover { --surface: var(--surface-hover); } }
+.choice:active, .choice.is-active { translate: 0 2px; --surface: var(--surface-hover); }
+.choice[aria-pressed='true'] { background-position: 0 0; color: var(--ink); }
+.choice[aria-pressed='true']::before {
+  box-shadow: none;
+  background: var(--ink) linear-gradient(var(--sun), var(--sun)) center / 10px 10px no-repeat;
+}
+.choice:disabled { background: var(--off); color: var(--off-text); translate: none; cursor: not-allowed; }
+.choice:disabled::before { box-shadow: inset 0 0 0 2px var(--off-text); opacity: .5; }
+@media (max-width: 480px) {
+  .choice { grid-template-columns: 24px 1fr; column-gap: 16px; }
+  .choice__value { grid-column: 2; }
+}
+
+/* Tag pinned to the model. Move it with transform: translate(x, y) where x, y is the pinned point;
+   the tag keeps itself above that point (or beside it) and draws the leader line */
+.tag {
+  --lead: 0px;
+  position: absolute; left: 0; top: 0; translate: -50% calc(-100% - var(--lead));
+  width: max-content; max-width: 220px; padding: 6px 12px;
+  font-size: var(--fs-s); font-weight: 600; line-height: 1.35; color: var(--tag-text); background: var(--tag);
+  pointer-events: none; transition: opacity .25s, background-color .25s, color .25s;
+}
+.tag--lead, .tag--side { --lead: 44px; }
+.tag--lead::before, .tag--side::before { content: ''; position: absolute; background: var(--tag); }
+.tag--lead::after, .tag--side::after { content: ''; position: absolute; width: 9px; height: 9px; background: var(--tag); rotate: 45deg; }
+.tag--lead::before { left: calc(50% - 1px); top: 100%; width: 2px; height: var(--lead); }
+.tag--lead::after { left: calc(50% - 4.5px); top: calc(100% + var(--lead) - 4.5px); }
+.tag--side { translate: var(--lead) -50%; }
+.tag--side::before { right: 100%; top: calc(50% - 1px); height: 2px; width: var(--lead); }
+.tag--side::after { right: calc(100% + var(--lead) - 4.5px); top: calc(50% - 4.5px); }
+.tag--on { --tag: var(--sun); --tag-text: var(--ink); }
+.tag--off { --tag: var(--off); --tag-text: var(--off-text); }
+.tag[hidden] { display: block; opacity: 0; visibility: hidden; }
+
+.stats { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); }
+.stat { display: grid; gap: 2px; align-content: start; }
+.stat__value { font-size: clamp(34px, 3.6vw, 50px); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat__label { max-width: 16em; color: var(--text-soft); line-height: 1.35; }
+
+/* Status line with a small lamp. Two lines are reserved so the layout does not jump when the text changes */
+.note { position: relative; margin: var(--s3) 0 0; min-height: 3em; max-width: 30em; padding-left: 24px; }
+.note::before { content: ''; position: absolute; left: 0; top: .42em; width: 11px; height: 11px; box-shadow: inset 0 0 0 2px var(--text-soft); }
+.note--on::before { background: var(--sun); box-shadow: 0 0 0 2px var(--ink); }
+.note--error { color: var(--error); font-weight: 600; }
+.note--error::before { background: var(--error); box-shadow: none; }
+.note:empty::before { display: none; }
