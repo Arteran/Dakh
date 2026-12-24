@@ -62,7 +62,6 @@
 [data-theme='night'] .r-window { fill: var(--sun); } [data-theme='night'] .r-battery { fill: var(--ink-night); } [data-theme='night'] .r-ground { fill: #3a4a7c; }
 
 .sg .site-footer { position: relative; }
-.sg .site-footer .clock { position: absolute; display: block; min-height: 0; padding: 0; left: 0; bottom: 0; }
 
 @media (max-width: 900px) {
   .sg-hero, .sg-head, .sg-pair { grid-template-columns: minmax(0, 1fr); }
@@ -80,4 +79,4 @@
   .sg-type > :not(.sg-cap) { margin-bottom: var(--s5); }
   .sg-pair > div { padding-block: 44px; }
 }
-@media (max-width: 700px) { .sg .site-footer .clock { display: none; } }
+

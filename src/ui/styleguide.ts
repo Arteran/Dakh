@@ -12,7 +12,6 @@ const hero = $('.sg-hero'), hourInput = $<HTMLInputElement>('#hour'), play = $<H
 hero.prepend(chrome.header);
 document.body.append(chrome.footer);
 document.querySelectorAll<HTMLAnchorElement>('.site-header a, .site-footer .logo').forEach((a) => { a.href = `/${a.getAttribute('href')}`; });
-const footerClock = createClock(); footerClock.setHour(23); chrome.footer.append(footerClock.el);
 
 $('.sg-hero__clock').append(chrome.clock);
 function show(hour: number) {
