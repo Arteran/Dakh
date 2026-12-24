@@ -68,7 +68,7 @@ export const panels: Section = {
     }
     find('[data-strip="south"]').style.background = dayStrip(map.south);
     find('[data-strip="north"]').style.background = dayStrip(map.north);
-    choose(HOUR);
+    choose(slider.valueAsNumber);
     slider.addEventListener('input', () => choose(slider.valueAsNumber));
 
     return ({ weight, state, dt, reducedMotion, slotRect }) => {

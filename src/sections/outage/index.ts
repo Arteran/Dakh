@@ -111,8 +111,8 @@ export const outage: Section = {
       </div>
       <div class="outage__house" data-slot></div>
       <div class="outage__control">
-        <button class="btn" type="button"></button>
-        <p class="note" role="status"></p>
+        <button class="btn" type="button">${COPY.on.button}</button>
+        <p class="note" role="status">${COPY.start}</p>
         <p class="outage__small">Батарея є в пакеті «Автономний». На скільки вистачить заряду, залежить від її ємності та&nbsp;ввімкнених приладів.</p>
       </div>
       <div class="outage__tags" aria-hidden="true"><span class="tag tag--lead" data-at="battery" hidden></span>${DEVICES.map(([at, name]) => `<span class="tag tag--lead" data-at="${at}" hidden>${name}</span>`).join('')}</div>

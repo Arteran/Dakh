@@ -28,7 +28,7 @@ export const packages: Section = {
       <div class="caption"><div class="stack">${OFFERS.map((p) => `<p data-for="${p.count}">${p.story}</p>`).join('')}</div>
         <p class="caption__small">Це схема. Точний перелік порахуємо для вашого дому.</p></div>
       <div class="next"><dl><div><dt>Ціна</dt><dd>[ЦІНА]</dd></div><div><dt>Виробіток</dt><dd>[кВт·год на рік]</dd></div></dl>
-        <a class="btn" href="#estimate"></a></div>
+        <a class="btn" href="#estimate">Порахувати пакет</a></div>
     </div>`,
 
   mount(ctx) {
@@ -37,10 +37,10 @@ export const packages: Section = {
     const line = createSunline(LOADS.length); ctx.extras.add(line.root);
     const roof = createRoofPick(ctx, slot, (r) => store.set({ panelCount: OFFERS[r].count }));
     cards.forEach((card, i) => card.addEventListener('click', () => store.set({ panelCount: OFFERS[i].count })));
-    let current = OFFERS[0];
+    let current: (typeof OFFERS)[number] | undefined;
     store.subscribe(({ panelCount }) => {
       const next = OFFERS.find((p) => p.count === panelCount)!;
-      if (next === current && button.textContent) return;
+      if (next === current) return;
       current = next; button.textContent = `Порахувати «${next.name}»`;
       cards.forEach((card, i) => card.setAttribute('aria-pressed', String(OFFERS[i] === next)));
       stories.forEach((p, i) => p.classList.toggle('is-on', OFFERS[i] === next));
@@ -50,7 +50,7 @@ export const packages: Section = {
     return ({ weight, dt, time, reducedMotion: calm, slotRect }) => {
       const alpha = ramp(weight, 0.6, 0.95), here = weight > 0.9;
       if (here !== home) { home = here; el.classList.toggle('is-away', !here); }
-      line.update(current.loads, alpha, dt, time, calm); roof(current.count / PANEL_GRID.cols, alpha, dt, calm);
+      line.update(current!.loads, alpha, dt, time, calm); roof(current!.count / PANEL_GRID.cols, alpha, dt, calm);
       if (alpha <= 0.001) { if (!tags[0].hidden) tags.forEach((t) => { t.hidden = true; }); return; }
       // The signs show only while the house stands in its place and is seen from the front: otherwise they would lie on the text or on the house
       let last = -Infinity, front = weight > 0.985;

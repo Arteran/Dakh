@@ -8,10 +8,10 @@ export function checkAddress(value: string): string {
   return '';
 }
 
-/** Nine digits after +380, or null. Accepts 067…, 67…, 8 067…, 380…, +380 (0)67… with any separators. After + or 00 the country code is required, so a foreign or unfinished number is never turned into another one. */
+/** Nine digits after +380, or null. Accepts 067…, 67…, 8 067…, 380…, +380 (0)67… with any separators. A foreign or unfinished number must not turn into another one: after + or 00 the country code is required, and without them it is not taken for the start of a local number. */
 export function nationalDigits(value: string): string | null {
   const digits = value.replace(/\D/g, '').replace(/^00/, '');
-  const match = digits.match(isInternational(value) ? /^380?0?([3-9]\d{8})$/ : /^(?:380?|80|0)?0?([3-9]\d{8})$/);
+  const match = digits.match(isInternational(value) ? /^380?0?([3-9]\d{8})$/ : /^(?:380?|80|0)?0?((?!380|80)[3-9]\d{8})$/);
   return match ? match[1] : null;
 }
 

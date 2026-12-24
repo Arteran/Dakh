@@ -45,7 +45,8 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, store:
   const v: Values = { hour: 12, panels: 0, open: 0, home: 0, neighbors: 0, yaw: 0, pitch: 0, zoom: 1 };
   let W = 0, H = 0, last = performance.now();
   let staleShadows = true, oddFrame = false;
-  canvas.addEventListener('webglcontextrestored', () => { staleShadows = true; });
+  const refreshShadows = () => { staleShadows = true; };
+  canvas.addEventListener('webglcontextrestored', refreshShadows); motion.addEventListener('change', refreshShadows);
 
   const p = new Vector3();
   function project(object: Object3D) {

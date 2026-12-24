@@ -25,7 +25,7 @@ export const formHtml = `
       <input id="estimate-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="send" required aria-describedby="estimate-phone-hint">
       <p class="field__hint" id="estimate-phone-hint">Наприклад, 067 123 45 67</p>
     </div>
-    <button class="btn" type="submit">Отримати розрахунок</button>
+    <button class="btn" type="submit" disabled>Отримати розрахунок</button>
     <p class="note note--error" role="alert" data-failure hidden></p>
   </form>
   <div class="request-done" hidden>
@@ -101,4 +101,6 @@ export function mountForm(root: HTMLElement, store: AppStore, onDone: (sentCount
     onDone(request.panelCount); title.focus({ preventScroll: true });
   });
   get('[data-back]').addEventListener('click', () => { reopen(); address.input.focus(); });
+  // Until this moment the browser itself would send the form, with the address and the phone in the page URL
+  send.disabled = false;
 }

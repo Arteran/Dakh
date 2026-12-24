@@ -30,7 +30,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
 async function start() {
   const stage = createStage(document.querySelector<HTMLCanvasElement>('#scene')!, createHouse(), createStore({ panelCount: 12, gridPower: 1 }));
   page.forEach(({ section, el }) => stage.add(section, el));
-  await stage.prepare();
+  await stage.prepare().catch(console.warn); // only saves time later, the house is drawn without it too
   // One loop: the page scrolls first, then the house is drawn in its new place
   const lenis = new Lenis({ anchors: true });
   const tick = (now: number) => { requestAnimationFrame(tick); lenis.raf(now); stage.frame(now); };
