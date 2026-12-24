@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дах: дизайн сайту</title>
+</head>
+<body class="sg">
+<div class="sg-hero">
+  <div class="sg-hero__text">
+    <h1>З чого складається «Дах»</h1>
+    <p class="sg-hero__lead">Небо, шрифт, кнопки, поля й годинник. Посуньте сонце, щоб побачити весь день.</p>
+    <div class="sg-day">
+      <label for="hour">Час на годиннику</label>
+      <input id="hour" type="range" min="5" max="24" step="0.0834" value="7.42">
+      <button class="btn btn--quiet" type="button" id="play">Показати день за 10 секунд</button>
+    </div>
+  </div>
+  <div class="sg-hero__clock"></div>
+</div>
+
+<main>
+  <div class="sg-head">
+    <h2>Небо змінюється з кожною секцією</h2>
+    <p class="lead">П’ять станів неба йдуть один за одним, поки відвідувач гортає сторінку. Годинник завжди показує, котра зараз година на даху.</p>
+  </div>
+  <div class="sg-sky"></div>
+  <div class="sg-colors">
+    <div style="background:var(--sun)"><b>Сонце</b><span>Вибране, увімкнене, світло у вікнах</span><code>#ffc42e</code></div>
+    <div style="background:var(--ink);color:#fff"><b>Темний синій</b><span>Текст і кнопки вдень</span><code>#14213d</code></div>
+    <div style="background:var(--ink-night)"><b>Місячне світло</b><span>Текст уночі</span><code>#f2f4f8</code></div>
+  </div>
+
+  <div class="sg-head">
+    <h2>Один шрифт, Onest</h2>
+    <p class="lead">Український текст у ньому виглядає природно. Заголовки великі й щільні, решта тексту спокійна.</p>
+  </div>
+  <div class="sg-type">
+    <p class="sg-cap">Головний заголовок</p><p class="sg-h1">Один день на вашому даху</p>
+    <p class="sg-cap">Час секції та її заголовок</p><div><p class="time">10:00</p><p class="sg-h2">Панелі лягають туди, де немає тіні</p></div>
+    <p class="sg-cap">Вступний текст</p><p class="lead">Дерева, димар і сусідні будинки затіняють дах. Ми рахуємо ці тіні для вашої адреси й ставимо панелі лише на світлі місця.</p>
+    <p class="sg-cap">Звичайний текст</p><p class="sg-body">Удень панелі зарядили батарею на стіні. Увечері від неї працюють лампи, холодильник і роутер.</p>
+  </div>
+
+  <div id="parts"></div>
+</main>
+<script type="module" src="/src/ui/styleguide.ts"></script>
+</body>
+</html>
