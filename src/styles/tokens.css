@@ -13,7 +13,7 @@
   --sky-haze: #f3dfbb;
   --sky-sunset: #f4a874;
   --sky-ember: #c56a55;
-  --sky-dusk: #6f4458;
+  --sky-dusk: #6a4155;
   --sky-evening: #1d2748;
   --sky-deep: #131c37;
   --sky-night: #0a1022;
@@ -38,6 +38,8 @@
   --s6: 52px;
   --s7: 88px;
   --page: clamp(20px, 5vw, 72px);
+  /* Side margin of a full-width bar aligned with .wrap */
+  --bar: max(var(--page), calc((100% - 1320px) / 2));
   --control: 56px;
 
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -55,7 +57,7 @@
   --off: #c3cfdb;
   --off-text: #3f4a61;
   --focus: var(--ink);
-  --error: #a3231a;
+  --error: #8a1a12;
   --btn: var(--ink);
   --btn-text: #ffffff;
   --btn-hover: var(--sun);
