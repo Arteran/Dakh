@@ -32,7 +32,8 @@ async function start() {
   page.forEach(({ section, el }) => stage.add(section, el));
   await stage.prepare().catch(console.warn); // only saves time later, the house is drawn without it too
   // One loop: the page scrolls first, then the house is drawn in its new place
-  const lenis = new Lenis({ anchors: true });
+  // The page follows the fingers closely: a trackpad already slows down smoothly by itself. Jumps by links stay slower, so the day can be seen passing
+  const lenis = new Lenis({ lerp: 0.25, anchors: { lerp: 0.1 } });
   const tick = (now: number) => { requestAnimationFrame(tick); lenis.raf(now); stage.frame(now); };
   requestAnimationFrame(tick);
 }

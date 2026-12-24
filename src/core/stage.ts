@@ -151,7 +151,21 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, store:
 
   return {
     add, frame,
-    /** Prepares the materials of all sections, so that nothing stops the scroll later. */
-    async prepare() { await renderer?.compileAsync(scene, camera); },
+    /**
+     * Prepares the materials of all sections, so that nothing stops the scroll later. Compiling is not enough:
+     * the graphics card finishes a material when it is first drawn, so everything is drawn once and wiped off before it is seen.
+     */
+    async prepare() {
+      if (!renderer || !mounted.length) return;
+      await renderer.compileAsync(scene, camera);
+      const before: [Object3D, boolean, boolean][] = [];
+      resize(renderer); measure();
+      Object.assign(v, mounted[0].section.pose, { hour: 12, panels: 1, open: 0.5, home: 1, neighbors: 1 });
+      aim(W / 2, H / 2, mounted[0].scale); light.set(v.hour); house.apply(v, store.state, 0, 0);
+      scene.traverse((o) => { before.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+      renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.clear();
+      before.forEach(([o, visible, culled]) => { o.visible = visible; o.frustumCulled = culled; });
+      staleShadows = true;
+    },
   };
 }

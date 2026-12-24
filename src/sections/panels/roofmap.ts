@@ -46,7 +46,7 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
 
   const m = new Matrix4(), color = new Color();
   let lastHour = -1, lastWeight = -1;
-  return {
+  const map: RoofMap = {
     south: slopes[0].light, north: slopes[1].light,
     southAt: at(slopes[0].group, 2.5 * CELL.dx, CELL.top), northAt: at(slopes[1].group, 2.5 * CELL.dx, CELL.top + 1.5 * CELL.dz),
     draw(hour, weight, still) {
@@ -74,4 +74,7 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
       });
     },
   };
+  // The cells need their colours from the start: a mesh that gets them later has its material compiled again, in the middle of the scroll
+  map.draw(DAY.from, 0, false);
+  return map;
 }
