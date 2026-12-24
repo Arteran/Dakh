@@ -1,40 +1,53 @@
-import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Object3D } from 'three';
-import { approach, smooth } from '../core/math';
+import { Group, Object3D } from 'three';
+import { reflectedSky, keyDirection } from '../core/daylight';
+import { clamp01, lerp, smooth } from '../core/math';
 import type { AnchorName, HouseModel } from '../core/types';
+import { Batch } from './geo';
+import { createHome } from './home';
+import { batteryCharge, createInterior } from './interior';
+import { createGrass, garden, land, SITE } from './island';
+import { material, world } from './materials';
+import { createNeighbors } from './neighbors';
+import { createPanels } from './panels';
+import { DOOR, HOUSE as H, HX, LIFT, SLOPE, TREES } from './plan';
+import { createPlants, flowers } from './plants';
 
-/** Grey-box stand-in with the final proportions. The detailed model replaces this file. */
+export { batteryCharge } from './interior';
+
+/** The whole diorama. Static parts are merged, so it costs a few dozen draw calls. */
 export function createHouse(): HouseModel {
-  const root = new Group();
-  const mat = (color: string) => new MeshStandardMaterial({ color, roughness: 0.9 });
-  const box = (parent: Object3D, size: [number, number, number], pos: [number, number, number], material: MeshStandardMaterial) => {
-    const m = new Mesh(new BoxGeometry(...size), material); m.position.set(...pos); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  const root = new Group(), ground = new Batch(), yard = new Batch(), matte = material({});
+  const home = createHome(), interior = createInterior(), neighbors = createNeighbors(), plants = createPlants(yard);
+  land(ground); garden(yard); flowers(yard, '#5b4030');
+  root.add(ground.build(matte), yard.build(matte), createGrass(), plants.root, home.root, interior.root, neighbors.root);
+  const lay = createPanels(home.lid);
+
+  const anchor = (parent: Object3D, x: number, y: number, z: number) => { const o = new Object3D(); o.position.set(x, y, z); parent.add(o); return o; };
+  const inside = (k: keyof typeof interior.at) => { const [x, y, z] = interior.at[k]; return anchor(interior.root, x, y, z); };
+  const anchors: Record<AnchorName, Object3D> = {
+    roof: anchor(home.lid, 0, 0.1, 0.67), ridge: anchor(root, HX, H.ridgeY + 0.06, H.ridgeZ), chimney: anchor(root, 0.27, 2.24, -0.07),
+    battery: inside('battery'), inverter: inside('inverter'), fridge: inside('fridge'), lamp: inside('lamp'), router: inside('router'),
+    door: anchor(root, DOOR.x, 0.44, H.z1 + 0.02), tree: anchor(root, TREES[0].x, 1.05 * TREES[0].s, TREES[0].z), neighbor: anchor(root, SITE.a.x, 1.54, SITE.a.z),
   };
-  const wall = mat('#d9d9d6'), glow = new MeshStandardMaterial({ color: '#8a9096', emissive: new Color('#ffb04d'), emissiveIntensity: 0 }), far = glow.clone();
-  box(root, [5.2, 0.3, 4.4], [0, -0.15, 0], mat('#a9b0a4'));
-  box(root, [2, 1.1, 1.54], [-0.35, 0.55, 0.32], wall);
-  const front = box(root, [2, 1.1, 0.06], [-0.35, 0.55, 1.12], wall);
-  [-0.95, 0.25].forEach((x) => box(front, [0.42, 0.42, 0.04], [x + 0.35, 0.05, 0.03], glow));
-  const slope = Math.atan2(0.75, 0.8), roofMat = mat('#8f8a86');
-  const south = new Group(); south.position.set(-0.35, 1.86, 0.35); south.rotation.x = slope; root.add(south);
-  const north = new Group(); north.position.copy(south.position); north.rotation.set(slope, Math.PI, 0, 'YXZ'); root.add(north);
-  [south, north].forEach((g) => box(g, [2.3, 0.08, 1.24], [0, 0, 0.62], roofMat));
-  box(root, [0.24, 0.7, 0.24], [0.27, 1.8, -0.07], roofMat);
-  const panel = mat('#2b3b52');
-  const panels = Array.from({ length: 18 }, (_, i) => box(south, [0.34, 0.03, 0.34], [-0.9 + (i % 6) * 0.36, 0.07, 0.26 + Math.floor(i / 6) * 0.36], panel));
-  [[1.85, -1.1], [-1.9, -1.35]].forEach(([x, z]) => { const n = box(root, [1, 1.1, 0.9], [x, 0.55, z], wall); box(n, [0.5, 0.3, 0.04], [0, 0.05, 0.45], far); });
-  const at: Record<AnchorName, [number, number, number]> = {
-    roof: [-0.35, 1.5, 0.8], ridge: [-0.35, 1.9, 0.35], chimney: [0.27, 2.2, -0.07], battery: [-1.05, 0.5, -0.25], inverter: [-0.75, 0.6, -0.3], fridge: [0.37, 0.5, -0.2],
-    lamp: [-0.3, 0.85, 0.35], router: [0, 0.6, -0.3], door: [-0.35, 0.4, 1.16], tree: [1.55, 1, 1.15], neighbor: [1.85, 1.2, -1.1],
-  };
-  const anchors = Object.fromEntries(Object.entries(at).map(([k, v]) => { const o = new Object3D(); o.position.set(...v); root.add(o); return [k, o]; })) as Record<AnchorName, Object3D>;
-  let shown = 12;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
   return {
     root, anchors,
-    apply(s, app, dt) {
-      shown = approach(shown, app.panelCount, 5, dt);
-      panels.forEach((m, i) => { const e = smooth(s.panels * 19 - i) * smooth(shown - i); m.visible = e > 0.01; m.scale.setScalar(Math.max(e, 0.001)); m.position.y = 0.07 + (1 - e); });
-      front.scale.y = Math.max(0.001, 1 - s.open); front.position.y = 0.55 * (1 - s.open); front.visible = s.open < 0.99;
-      glow.emissiveIntensity = s.home * 1.6; far.emissiveIntensity = s.neighbors * app.gridPower * 1.6;
+    apply(s, app, dt, time) {
+      // Opening: the roof slope lifts first, then the wall slides down. Both run on s.open, so they scrub.
+      const lift = smooth(s.open / 0.7), sink = smooth((s.open - 0.12) / 0.88), drop = sink * (H.eave + 0.04);
+      home.lid.rotation.x = SLOPE - lift * LIFT;
+      home.wallGroup.position.y = -drop; home.wallGroup.visible = s.open < 0.995;
+      const angle = SLOPE - lift * LIFT;
+      world.uDrop.value = drop; world.uLid.value = lerp(H.eave, H.ridgeY - (H.z1 - H.ridgeZ) * Math.tan(angle) - 0.05, clamp01(lift * 1.2));
+
+      const t = calm.matches ? 0 : time;
+      world.uTime.value = t; plants.sway(t);
+      world.uHome.value = s.home; home.bulb.emissiveIntensity = s.home * 3; interior.shade.emissiveIntensity = s.home * 1.7;
+      interior.uniforms.uCharge.value = batteryCharge(s.hour); interior.uniforms.uTime.value = t;
+      keyDirection(s.hour, world.uSun.value); reflectedSky(s.hour, world.uSkyTop.value, world.uSkyLow.value, world.uSunColor.value);
+      neighbors.light(s.neighbors, app.gridPower, dt);
+      lay(s.panels, app.panelCount, dt);
     },
   };
 }
