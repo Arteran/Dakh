@@ -42,3 +42,13 @@
 #outage .tag.is-flipped { translate: calc(1px - 100%) calc(-100% - var(--lead)); }
 #outage .tag.is-flipped::before { left: auto; right: 0; }
 #outage .tag.is-flipped::after { left: auto; right: -2.5px; }
+
+@media (max-width: 700px), (max-width: 960px) and (orientation: portrait) {
+  #outage { --glow-x: 50%; }
+  #outage .outage__grid { grid-template: 'text' 'house' 'control' / minmax(0, 1fr); }
+  /* Room for four labels above the house, and the button right under it: both fit on one screen */
+  #outage .outage__house { height: calc(300px + 39vw); margin: 0 calc(var(--page) * -1) calc(16vw - 134px); }
+  #outage .outage__control { padding-top: 0; max-width: none; }
+  #outage .lead { max-width: 34em; }
+  #outage .btn { width: 100%; }
+}
