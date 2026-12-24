@@ -20,6 +20,10 @@
 #panels input::-webkit-slider-thumb { appearance: none; width: var(--knob); height: var(--knob); margin-top: calc(1px - var(--knob) / 2); border: 3px solid var(--text); border-radius: 50%; background: var(--sun); transition: background-color .2s; }
 #panels input::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: 3px solid var(--text); border-radius: 50%; background: var(--sun); }
 #panels input:hover::-webkit-slider-thumb { background: var(--sun-light); }
+/* The focus ring goes around the sun: around the whole slider it would cross the hours */
+#panels input:focus-visible { outline: none; }
+#panels input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--focus); outline-offset: 3px; }
+#panels input:focus-visible::-moz-range-thumb { outline: 3px solid var(--focus); outline-offset: 3px; }
 #panels .panels__hours, #panels .panels__strips { margin-inline: calc(var(--knob) / 2); }
 #panels .panels__hours { display: flex; justify-content: space-between; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 #panels .panels__hours span { width: 0; display: flex; justify-content: center; }
