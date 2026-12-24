@@ -1,0 +1,24 @@
+#outage { position: relative; --glow-x: 68%; }
+
+#outage .outage__stars { display: none; }
+
+#outage .outage__grid {
+  position: relative; display: grid; column-gap: var(--s5); align-items: start;
+  grid-template: 'text house' 1fr 'control house' 1fr / minmax(0, 5fr) minmax(0, 8fr);
+}
+#outage .outage__text { grid-area: text; align-self: end; }
+#outage .lead { max-width: 390px; }
+#outage .outage__control { grid-area: control; max-width: 390px; padding-top: var(--s3); }
+#outage .outage__house { grid-area: house; min-height: 0; height: clamp(380px, 78svh, 760px); }
+#outage .btn { min-width: min(100%, 292px); }
+#outage .note { margin-top: var(--s4); text-wrap: pretty; }
+#outage .outage__small { margin: var(--s2) 0 0; padding-left: 24px; max-width: 31em; font-size: var(--fs-s); color: var(--text-soft); text-wrap: pretty; }
+
+/* Labels are flags: the pole stands on the device, the text flies to the right of it */
+#outage .outage__tags { position: absolute; inset: 0; pointer-events: none; }
+#outage .tag { translate: -1px calc(-100% - var(--lead)); white-space: nowrap; max-width: none; }
+#outage .tag::before { left: 0; }
+#outage .tag::after { left: -2.5px; top: calc(100% + var(--lead) - 3.5px); width: 7px; height: 7px; box-shadow: none; }
+#outage .tag.is-flipped { translate: calc(1px - 100%) calc(-100% - var(--lead)); }
+#outage .tag.is-flipped::before { left: auto; right: 0; }
+#outage .tag.is-flipped::after { left: auto; right: -2.5px; }
