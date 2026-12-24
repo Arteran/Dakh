@@ -1,0 +1,62 @@
+/* Layers, back to front: sky, sun, headline, house (the canvas, z-index 1), text and controls */
+#hero {
+  --px: max(var(--page), calc((100vw - 1320px) / 2));
+  position: relative; padding: 76px 0 0; grid-template-rows: auto minmax(200px, 1fr) auto auto; align-items: start;
+}
+/* Taller than the section, so the sun can hang over the border with the next one; clips it at the screen edge */
+#hero > .hero__sky { position: absolute; inset: 0 0 -60svh; z-index: 0; overflow: clip; pointer-events: none; }
+.hero__veil { position: absolute; inset: 0 0 60svh; background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-dawn-top) 70%, var(--sky-morning)); }
+
+#hero .hero__sun {
+  --size: calc(2.4 * clamp(150px, min(42vw, 38svh), 440px));
+  --hue: color-mix(in oklab, var(--sky-ember) var(--red, 0%), var(--sun));
+  position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size);
+  background: radial-gradient(closest-side, var(--hue) 41.5%, color-mix(in oklab, color-mix(in oklab, var(--sky-sunset) var(--red, 0%), var(--sun-light)) 70%, transparent) 41.9%, transparent);
+  will-change: transform;
+}
+
+#hero > h1 { z-index: 0; margin: 0; padding-inline: var(--px); font-size: clamp(52px, min(17.6vw, 9.6svh), 150px); line-height: .92; letter-spacing: -.045em; text-wrap: nowrap; }
+#hero > h1 span { display: block; }
+.hero__house { width: 100%; min-height: 0; height: calc(100% + 4px); margin-top: -20px; }
+
+.hero__text { padding-inline: var(--px); }
+.hero__text .btn { width: 100%; }
+.hero__next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: var(--s2) var(--px) var(--s3); font-weight: 600; text-decoration-color: transparent; }
+.hero__next:hover { text-decoration-color: currentColor; }
+.hero__next::after { content: ''; width: 9px; height: 9px; margin-top: -5px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+
+@media (max-width: 899px) {
+  .hero__text .lead, .hero__next { opacity: calc(1 - var(--passing, 0)); }
+  .hero__next:focus-visible { opacity: 1; }
+}
+
+/* Room for two lines of headline; from 700px the clock stands in the bottom left corner */
+@media (min-width: 600px) {
+  #hero > h1 { font-size: min(11.6vw, 11svh); }
+  #hero > h1 span { display: inline; }
+  #hero > h1 span:first-child { display: block; }
+  .hero__text .btn { width: auto; }
+}
+@media (min-width: 701px) {
+  #hero { padding-top: 88px; }
+  #hero > .hero__next { justify-self: start; min-height: 60px; margin: 32px 0 16px max(var(--clock-w) + 28px, var(--px)); }
+}
+
+/* The house is fitted between the last line of the headline and the bottom edge.
+   --u is one scene unit in px: 1.4 of them are above the centre of the slot (chimney), 2.47 below it (corner of the plot) */
+@media (min-width: 900px) {
+  #hero {
+    --h: max(100svh, 620px);
+    --fs: min(11.6vw, 26svh - 52px, 176px);
+    --top: calc(80px + 1.84 * var(--fs));
+    --u: calc((var(--h) - 16px - var(--top)) / 3.87);
+    display: block; height: var(--h); min-height: 0;
+  }
+  #hero > h1 { font-size: max(var(--fs), 104px); }
+  #hero > .hero__house { position: absolute; right: 1%; top: calc(var(--top) - .95 * var(--u)); width: 68%; height: calc(4.7 * var(--u)); margin: 0; }
+  #hero > .hero__text { position: absolute; left: var(--px); bottom: 116px; width: min(27vw, 380px); padding: 0; }
+  #hero > .hero__next { position: absolute; left: 0; bottom: 0; margin-top: 0; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  #hero > .hero__next { width: 210px; }
+}
