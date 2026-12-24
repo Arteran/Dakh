@@ -41,7 +41,7 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, store:
   }
   addEventListener('pointermove', (e) => {
     if (!drag.on) return;
-    drag.speed = (e.clientX - drag.x) * 0.008; drag.yaw += drag.speed;
+    drag.speed = (drag.x - e.clientX) * 0.008; drag.yaw += drag.speed;
     drag.pitch = Math.max(-0.3, Math.min(0.45, drag.pitch + (e.clientY - drag.y) * 0.004));
     drag.x = e.clientX; drag.y = e.clientY;
   });
