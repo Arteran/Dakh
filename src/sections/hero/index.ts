@@ -3,6 +3,7 @@ import { Object3D, Vector3 } from 'three';
 import { sunDirection } from '../../core/daylight';
 import { clamp01, lerp, ramp } from '../../core/math';
 import type { Section } from '../../core/types';
+import { createMarks } from './marks';
 
 const BEFORE_DAWN = 6, OPENING = 7.4;
 /** Hours the sun gains over the first part of the scroll, before the stage starts blending into 10:00. */
@@ -14,6 +15,7 @@ const CENTRE = new Vector3(0, 0.85, 0);
 const scene = { hour: OPENING, panels: 0, open: 0, home: 0, neighbors: 0 };
 const sunPoint = new Object3D(), dir = new Vector3();
 let disc: HTMLElement, veil: HTMLElement;
+let marks: ReturnType<typeof createMarks>;
 let risen = 0, started = false, redness = -1, faded = -1;
 
 export const hero: Section = {
@@ -31,9 +33,11 @@ export const hero: Section = {
     </div>
     <a class="hero__next" href="#panels">Гортайте вниз: о 10:00 ляжуть панелі</a>`,
 
-  mount({ el, extras }) {
+  mount({ el, extras, store }) {
     disc = el.querySelector('.hero__sun')!; veil = el.querySelector('.hero__veil')!;
-    extras.add(sunPoint);
+    marks = createMarks();
+    extras.add(sunPoint, marks.root);
+    store.subscribe((s) => marks.choose(s.panelCount));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 10 && !location.hash) scene.hour = BEFORE_DAWN;
     else risen = 1;
   },
@@ -56,6 +60,7 @@ export const hero: Section = {
     disc.style.transform = `translate(${x.toFixed(1)}px, ${(y + scrollY).toFixed(1)}px) scale(${lerp(1, 0.4, away).toFixed(3)})`;
     disc.style.opacity = String(ramp(weight, 0.02, 0.2));
 
+    marks.draw(ramp(risen, 0.55, 1));
 
     // In one column the house flies down across the text: plain text steps aside (see hero.css), the button stays
     const fade = Math.round((1 - ramp(weight, 0.88, 0.99)) * 50) / 50;
