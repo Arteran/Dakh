@@ -1,15 +1,85 @@
 :root {
+  /* Constant colours: the same by day and by night */
   --ink: #14213d;
   --ink-night: #f2f4f8;
   --sun: #ffc42e;
-  --sky-dawn-top: #ffd3a6;
-  --sky-dawn: #fdeccb;
-  --sky-morning: #d8ecf6;
-  --sky-noon: #a9d6f0;
-  --sky-sunset: #f0b184;
-  --sky-dusk: #6b4a68;
-  --sky-evening: #1a2442;
+  --sun-light: #ffe28a;
+
+  /* The sky from morning to night. Section backgrounds are built only from these */
+  --sky-dawn-top: #ffc49a;
+  --sky-dawn: #ffe6bf;
+  --sky-morning: #d6ebf6;
+  --sky-noon: #a0d2f0;
+  --sky-haze: #f3dfbb;
+  --sky-sunset: #f4a874;
+  --sky-ember: #c56a55;
+  --sky-dusk: #6a4155;
+  --sky-evening: #1d2748;
+  --sky-deep: #131c37;
   --sky-night: #0a1022;
-  --page: clamp(20px, 5vw, 72px);
+
+  /* Type */
   --font: 'Onest Variable', system-ui, sans-serif;
+  --fs-s: 15px;
+  --fs-m: 17px;
+  --fs-lead: clamp(18px, 1.5vw, 21px);
+  --fs-l: 21px;
+  --fs-time: clamp(22px, 2vw, 28px);
+  --fs-h3: clamp(24px, 2.2vw, 30px);
+  --fs-h2: clamp(34px, 4.5vw, 62px);
+  --fs-h1: clamp(42px, 6.6vw, 96px);
+
+  /* Spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 20px;
+  --s5: 32px;
+  --s6: 52px;
+  --s7: 88px;
+  --page: clamp(20px, 5vw, 72px);
+  /* Side margin of a full-width bar aligned with .wrap */
+  --bar: max(var(--page), calc((100% - 1320px) / 2));
+  --control: 56px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
 }
+
+/* Colours by role. Components use only these, so they follow the time of day on their own */
+:root, [data-theme='day'] {
+  --text: var(--ink);
+  --text-soft: #36425e;
+  --line: #4b5a78;
+  --line-soft: #14213d2e;
+  --surface: #ffffff;
+  --surface-hover: #fff0c2;
+  --field: #ffffff;
+  --off: #c3cfdb;
+  --off-text: #3f4a61;
+  --focus: var(--ink);
+  --error: #8a1a12;
+  --btn: var(--ink);
+  --btn-text: #ffffff;
+  --btn-hover: var(--sun);
+  --tag: var(--ink);
+  --tag-text: #ffffff;
+}
+[data-theme='night'], #outage, #estimate, .site-footer {
+  --text: var(--ink-night);
+  --text-soft: #b9c3da;
+  --line: #7f8db3;
+  --line-soft: #f2f4f82e;
+  --surface: #26335a;
+  --surface-hover: #35457a;
+  --field: #18223f;
+  --off: #2b3553;
+  --off-text: #aab4cc;
+  --focus: var(--sun);
+  --error: #ffab96;
+  --btn: var(--sun);
+  --btn-text: var(--ink);
+  --btn-hover: var(--sun-light);
+  --tag: var(--ink-night);
+  --tag-text: var(--ink);
+}
+[data-theme], #outage, #estimate, .site-footer { color: var(--text); }
