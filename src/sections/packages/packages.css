@@ -50,12 +50,9 @@
   #packages :is(.caption, dl) { transition: opacity .25s; }
   #packages.is-away :is(.caption, dl) { opacity: 0; }
 }
-/* Keeps the caption clear of the clock in the corner */
-@media (max-width: 1500px) { #packages .caption { justify-self: end; } }
 @media (max-width: 960px) {
   #packages .wrap { grid-template: 'head' 'house' 'choices' 'caption' 'next' / minmax(0, 1fr); }
   #packages .house { min-height: clamp(250px, 68vw, 520px); margin-bottom: 84px; }
-  /* The list stands between the clock and the right edge */
   #packages :is(.choices, .caption, .next) { width: 100%; max-width: 430px; justify-self: center; }
 }
 @media (max-width: 700px) {

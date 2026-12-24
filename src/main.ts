@@ -25,8 +25,7 @@ const chrome = createChrome(index < 0 ? all : shown);
 app.append(chrome.header);
 if (index > 0) { const prev = all[index - 1]; mount({ id: prev.id, scene: prev.scene, pose: prev.pose, html: '' }, `before-${only}`, '<div data-slot></div>', `lead-in lead-in-${prev.id}`); }
 shown.forEach((s) => mount(s, s.id, s.html));
-app.append(chrome.footer, chrome.clock);
-stage.onHour(chrome.setHour);
+app.append(chrome.footer);
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new Lenis({ autoRaf: true, anchors: true });
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();

@@ -41,12 +41,10 @@
   #panels .panels__slot { grid-area: 1 / 2 / 3 / 3; height: min(80svh, 760px); align-self: center; margin-right: calc(var(--page) * -.6); }
 }
 @media (max-width: 899px) {
-  /* A slot of the island's own proportions keeps the heading below the clock when the house is centred */
+  /* A slot of the island's own proportions keeps the heading on screen when the house is centred */
   #panels .panels { gap: var(--s2); }
   #panels .panels__slot { min-height: 0; height: 86vw; }
 }
 @media (min-width: 701px) and (max-width: 899px) {
   #panels .panels__slot { height: 96vw; }
-  /* Tablets keep the clock in the bottom left corner */
-  #panels .panels__day { justify-self: end; width: 100%; }
 }
