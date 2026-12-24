@@ -4,22 +4,22 @@ A single page for a company that installs solar stations on private houses. The 
 
 ## Parts
 
-| Path | Branch | Contents |
-|---|---|---|
-| `src/core`, `src/main.ts`, `tools` | `main` | Scroll stage, store, types |
-| `src/styles`, `src/ui`, `styleguide.html` | `design/system` | Tokens, shared components, header, clock, footer |
-| `src/model`, `src/core/daylight.ts`, `model.html` | `model/house` | The house, its surroundings, light |
-| `src/sections/<id>` | `section/<id>` | One section each |
+| Path | Contents |
+|---|---|
+| `src/main.ts` | Puts the page together and runs the only frame loop |
+| `src/core` | Scroll stage, store, types, light of the day, the list of packages |
+| `src/styles`, `src/ui`, `styleguide.html` | Tokens, shared components, header, footer. The clock is shown in the style guide only |
+| `src/model`, `model.html` | The house and its surroundings. `plan.ts` holds the measurements everybody shares, including the grid of panels |
+| `src/sections/<id>` | One section each. Sections do not import each other |
+| `tools` | Screenshots and the side-by-side review of branches |
 
-A branch changes only its own paths, so branches merge without conflicts. If the shared core blocks you, say so in the report instead of editing it.
-
-`section/*` branches are cut from `base/look`, which is `main` plus the design and model branches. `main` stays a bare skeleton until the branches are approved.
+`main` is the assembled site. Every change is made on its own branch cut from `main` and is merged after approval. Only `index.html` goes into the build; `styleguide.html` and `model.html` are for development.
 
 ## Contracts (`src/core/types.ts`)
 
-- A section declares `scene` (hour, panels, open, home, neighbors) and `pose`. The stage blends neighbouring sections on scroll; sections never move the camera or the house themselves.
+- A section declares the `scene` to start with (hour, panels, open, home, neighbors) and a `pose`. The stage blends neighbouring sections on scroll; sections never move the camera or the house themselves. To change the scene while the page is open, a section writes to `ctx.scene`.
 - Section HTML has exactly one `[data-slot]`; the house is drawn in its centre. The canvas is fixed, behind the content and above section backgrounds. Do not give `<section>` a z-index.
-- `mount(ctx)` runs once. `frame(info, ctx)` runs every frame while the section is near. `ctx.extras` is a Three.js group for section-only objects. `ctx.house.anchors` and `ctx.project()` pin HTML labels to the model.
+- `mount(ctx)` runs once and returns the function that runs every frame while the section is near. State lives inside `mount`, not in the module. `ctx.extras` is a Three.js group for section-only objects. `ctx.house.anchors` and `ctx.project()` pin HTML labels to the model.
 - Visitor choices live in `ctx.store`: `panelCount` (6, 12, 18), `gridPower` (1 or 0; the model animates the change).
 - World: ground is y = 0, south is +z, east is +x, the island is 5.2 × 4.4 units, the ridge runs along x.
 
@@ -31,7 +31,8 @@ A branch changes only its own paths, so branches merge without conflicts. If the
 - Respect `prefers-reduced-motion`: `info.reducedMotion` in `frame`, a media query in CSS.
 - Must work from 360 px to 1920 px wide, without horizontal scroll.
 - CSS of a section is scoped under `#<id>`. No new dependencies.
-- 60 fps: no allocations in `frame` loops, no per-frame layout reads beyond what is needed.
+- 60 fps: no allocations in `frame` loops, and no layout reads there: `info.rect` and `info.slotRect` are already measured.
+- The text and the form must work without WebGL.
 
 ## Commands
 
