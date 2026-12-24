@@ -1,23 +1,45 @@
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font: 400 17px/1.5 var(--font); color: var(--ink); background: var(--sky-morning); overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 var(--fs-m)/1.5 var(--font); color: var(--text); background: var(--sky-morning); overflow-x: clip; }
 #scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.site-header { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; padding: 20px var(--page); }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-.site-header a { color: inherit; padding: 10px 0; }
+
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--sun); color: var(--ink); }
+
 /* Backgrounds paint under the canvas, content paints over it: no z-index on <section> itself */
-section { min-height: 100svh; padding: 88px var(--page); display: grid; align-items: center; }
+section { min-height: 100svh; padding: var(--s7) var(--page); display: grid; align-items: center; }
 section > * { position: relative; z-index: 2; }
 .wrap { width: 100%; max-width: 1320px; margin-inline: auto; }
-.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px 48px; align-items: center; }
-[data-slot] { min-height: 540px; cursor: grab; touch-action: pan-y; }
-h1, h2 { margin: 0 0 24px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
-h1 { font-size: clamp(42px, 6.2vw, 84px); }
-h2 { font-size: clamp(34px, 4.4vw, 58px); }
-#hero { background: linear-gradient(var(--sky-dawn-top), var(--sky-dawn) 60%, var(--sky-morning)); }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px var(--s6); align-items: center; }
+[data-slot] { min-height: clamp(330px, 92vw, 540px); cursor: grab; touch-action: pan-y; }
+[data-slot]:active { cursor: grabbing; }
+
+h1, h2, h3 { margin: 0 0 var(--s4); font-weight: 800; letter-spacing: -.03em; line-height: 1.04; text-wrap: balance; }
+h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -.035em; }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -.02em; }
+
+/* The day as one continuous sky: each section starts with the colour the previous one ended with */
+#hero { padding-top: 120px; background: linear-gradient(in oklab, var(--sky-dawn-top), var(--sky-dawn) 62%, var(--sky-morning)); }
 #panels { background: var(--sky-morning); }
-#packages { background: linear-gradient(var(--sky-morning), var(--sky-noon) 80%, var(--sky-sunset)); }
-#outage { background: linear-gradient(var(--sky-sunset), var(--sky-dusk) 9%, var(--sky-evening) 24%, #111a33); color: var(--ink-night); }
-#estimate { background: linear-gradient(#111a33, var(--sky-night)); color: var(--ink-night); }
-.site-footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 28px var(--page); background: var(--sky-night); color: var(--ink-night); }
-.clock { position: fixed; left: var(--page); bottom: 20px; z-index: 4; padding: 8px 18px; background: var(--ink); color: #fff; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+/* The sunset lies on the border of two sections. Distances are in px, so on long phone layouts text never lands on it */
+#packages {
+  padding-bottom: 240px;
+  background: linear-gradient(in oklab, var(--sky-morning), var(--sky-noon) calc(100% - 420px), var(--sky-haze) calc(100% - 170px), var(--sky-sunset));
+}
+#outage {
+  padding-top: 240px;
+  background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-ember) 70px, var(--sky-dusk) 140px, var(--sky-evening) 270px, var(--sky-deep));
+}
+#estimate { background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night)); }
+
+/* Lead-ins of ?only=<id>: the sky the previous section leaves behind */
 .lead-in { min-height: 70svh; }
+.lead-in-hero { background: linear-gradient(in oklab, var(--sky-dawn), var(--sky-morning)); }
+.lead-in-packages { background: linear-gradient(in oklab, var(--sky-noon), var(--sky-haze) 70%, var(--sky-sunset)); }
+.lead-in-outage { background: var(--sky-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
