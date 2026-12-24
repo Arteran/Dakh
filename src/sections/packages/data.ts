@@ -1,3 +1,4 @@
+import { PACKAGES } from '../../core/packages';
 import type { PanelCount } from '../../core/types';
 
 /** What the sun can feed, in the order the line reaches it. Every package reaches further than the one before. */
@@ -8,13 +9,12 @@ export const LOADS = [
   { label: 'Батарея', icon: '<path d="M6 5h12v16H6zM10 2.5h4M13 8.5 10 13.2h4L11 18"/>' },
 ];
 
-export interface Package { count: PanelCount; name: string; text: string; loads: number; story: string }
-
 /** Meaning only. Real figures appear after the calculation, so nothing here is a number except the panels. */
-export const PACKAGES: Package[] = [
-  { count: 6, name: 'Базовий', text: 'Менший рахунок за світло', loads: 2, story: 'Удень сонце живить світло, роутер і холодильник. Решта працює від мережі.' },
-  { count: 12, name: 'Оптимальний', text: 'Дім живе від сонця вдень', loads: 3, story: 'Удень сонце живить і велику техніку: плиту, пральну машину. Увечері дім переходить на мережу.' },
-  { count: 18, name: 'Автономний', text: 'Запас на вечір і відключення', loads: 4, story: 'Удень сонце живить дім і заряджає батарею. Увечері та під час відключень працює вона.' },
-];
+const MEANING: Record<PanelCount, { text: string; loads: number; story: string }> = {
+  6: { text: 'Менший рахунок за світло', loads: 2, story: 'Удень сонце живить світло, роутер і холодильник. Решта працює від мережі.' },
+  12: { text: 'Дім живе від сонця вдень', loads: 3, story: 'Удень сонце живить і велику техніку: плиту, пральну машину. Увечері дім переходить на мережу.' },
+  18: { text: 'Запас на вечір і відключення', loads: 4, story: 'Удень сонце живить дім і заряджає батарею. Увечері та під час відключень працює вона.' },
+};
+export const OFFERS = PACKAGES.map((p) => ({ ...p, ...MEANING[p.count] }));
 
 export const icon = (i: number) => `<svg viewBox="0 0 24 24" aria-hidden="true">${LOADS[i].icon}</svg>`;

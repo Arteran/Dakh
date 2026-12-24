@@ -1,24 +1,26 @@
 import { DoubleSide, Group, Mesh, Object3D, PlaneGeometry, ShaderMaterial } from 'three';
 import { approach } from '../../core/math';
 import type { SectionContext } from '../../core/types';
-import { HOUSE, HX, SLOPE } from '../../model/plan';
+import { HOUSE, HX, PANEL_GRID as GRID, SLOPE } from '../../model/plan';
 
-/** The field of 6 x 3 panels in the frame of the south slope, as laid by the model. */
-const FIELD = { w: 2.232, top: 0.069, row: 0.402, rows: 3, y: 0.1 };
+/** All the panels together, in the frame of the south slope: y is just above the glass. */
+const FIELD = { w: GRID.cols * GRID.dx, top: GRID.top - GRID.dz / 2, y: 0.1 };
+/** A press that moves further than this, px, is a drag. */
 const TAP = 6;
+const glsl = (x: number) => x.toFixed(4);
 type Point = { x: number; y: number };
 
 /** Free places drawn on the tiles, and rows that can be pressed. A drag still turns the house. */
 export function createRoofPick(ctx: SectionContext, slot: HTMLElement, pick: (row: number) => void) {
   const roof = new Group(); roof.position.set(HX, HOUSE.ridgeY, HOUSE.ridgeZ); roof.rotation.x = SLOPE; ctx.extras.add(roof);
-  const depth = FIELD.row * FIELD.rows;
+  const depth = GRID.dz * GRID.rows;
   const uniforms = { uRows: { value: 0 }, uHover: { value: 0 }, uAlpha: { value: 0 } };
   const field = new Mesh(new PlaneGeometry(FIELD.w, depth), new ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, side: DoubleSide,
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `varying vec2 vUv; uniform float uRows, uHover, uAlpha;
       void main() {
-        vec2 g = vec2(vUv.x * 6.0, (1.0 - vUv.y) * 3.0), c = abs(fract(g) - 0.5), size = vec2(0.372, 0.402);
+        vec2 g = vec2(vUv.x * ${glsl(GRID.cols)}, (1.0 - vUv.y) * ${glsl(GRID.rows)}), c = abs(fract(g) - 0.5), size = vec2(${glsl(GRID.dx)}, ${glsl(GRID.dz)});
         vec2 edge = (0.46 - c) * size; float d = min(edge.x, edge.y), aa = fwidth(d) + 0.0005;
         float frame = smoothstep(-aa, aa, d) * (1.0 - smoothstep(0.012, 0.012 + aa, d));
         float s = (edge.x < edge.y ? fract(g.y) : fract(g.x)) * 7.0; float dash = step(0.42, fract(s + 0.29));
@@ -29,13 +31,13 @@ export function createRoofPick(ctx: SectionContext, slot: HTMLElement, pick: (ro
   }));
   field.rotation.x = -Math.PI / 2; field.position.set(0, FIELD.y, FIELD.top + depth / 2); roof.add(field);
 
-  const corners = Array.from({ length: (FIELD.rows + 1) * 2 }, (_, i) => { const o = new Object3D(); o.position.set((i % 2 ? 0.5 : -0.5) * FIELD.w, FIELD.y, FIELD.top + (i >> 1) * FIELD.row); roof.add(o); return o; });
+  const corners = Array.from({ length: (GRID.rows + 1) * 2 }, (_, i) => { const o = new Object3D(); o.position.set((i % 2 ? 0.5 : -0.5) * FIELD.w, FIELD.y, FIELD.top + (i >> 1) * GRID.dz); roof.add(o); return o; });
   /** Which row is under the pointer; -1 when none, or when the slope is turned away. */
   const rowAt = (x: number, y: number) => {
     if (uniforms.uAlpha.value < 0.5) return -1;
     const p = corners.map((o) => ctx.project(o));
     const right = (a: Point, b: Point) => (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) >= 0;
-    for (let r = 0; r < FIELD.rows; r++) { const [a, b, d, c] = p.slice(r * 2, r * 2 + 4); if (right(a, b) && right(b, c) && right(c, d) && right(d, a)) return r; }
+    for (let r = 0; r < GRID.rows; r++) { const [a, b, d, c] = p.slice(r * 2, r * 2 + 4); if (right(a, b) && right(b, c) && right(c, d) && right(d, a)) return r; }
     return -1;
   };
 

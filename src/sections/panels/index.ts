@@ -1,32 +1,14 @@
 import './panels.css';
 import { Color } from 'three';
 import { approach, lerp, smooth } from '../../core/math';
+import { formatHour } from '../../core/time';
 import type { Section } from '../../core/types';
-import { formatTime } from '../../ui/clock';
-import { createRoofMap, lightColor, type RoofMap } from './roofmap';
+import { createRoofMap, lightColor } from './roofmap';
 import { CELLS, DAY, STEPS, type SlopeLight } from './sunmap';
 
 /** The hour of this section when nobody touches the sun. */
 const HOUR = 10;
-const time = (hour: number) => formatTime(Math.round(hour * 12) * 5);
-
-let map: RoofMap;
-let slider: HTMLInputElement, control: HTMLElement, label: HTMLElement, northText: HTMLElement;
-let southTag: HTMLElement, northTag: HTMLElement, slot: HTMLElement;
-/** Where the visitor put the sun, and where it is on its way there. */
-let chosen = HOUR, sun = HOUR, labelStep = -1, tagsOn = false;
-
 const stepOf = (hour: number) => Math.round((hour - DAY.from) / DAY.step);
-const northState = (hour: number) => (map.north.shaded[stepOf(hour)] === CELLS ? 'весь у тіні' : 'слабке світло й тінь');
-
-function choose(hour: number) {
-  chosen = hour;
-  const state = northState(hour);
-  slider.value = String(hour);
-  slider.setAttribute('aria-valuetext', `${time(hour)}. Південний схил: на сонці. Північний схил: ${state}`);
-  control.style.setProperty('--at', String((hour - DAY.from) / (DAY.to - DAY.from)));
-  northText.textContent = state;
-}
 
 /** The light of one slope through the day, painted with the colours of the roof map. */
 function dayStrip(light: SlopeLight) {
@@ -68,35 +50,46 @@ export const panels: Section = {
       </div>
     </div>`,
 
-  mount({ el, house, extras }) {
+  mount({ el, house, extras, scene, project }) {
     const find = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
-    map = createRoofMap(house, extras);
-    slider = find('#panels-sun'); control = find('.panels__day'); label = find('.time'); northText = find('[data-north]');
-    slot = find('[data-slot]'); southTag = find('[data-tag="south"]'); northTag = find('[data-tag="north"]');
+    const map = createRoofMap(house, extras);
+    const slider = find<HTMLInputElement>('#panels-sun'), control = find('.panels__day'), label = find('.time'), northText = find('[data-north]');
+    const southTag = find('[data-tag="south"]'), northTag = find('[data-tag="north"]');
+    /** Where the visitor put the sun, and where it is on its way there. */
+    let chosen = HOUR, sun = HOUR, shownTime = '', tagsOn = false;
+
+    function choose(hour: number) {
+      chosen = hour;
+      const north = map.north.shaded[stepOf(hour)] === CELLS ? 'весь у тіні' : 'слабке світло й тінь';
+      slider.value = String(hour);
+      slider.setAttribute('aria-valuetext', `${formatHour(hour)}. Південний схил: на сонці. Північний схил: ${north}`);
+      control.style.setProperty('--at', String((hour - DAY.from) / (DAY.to - DAY.from)));
+      northText.textContent = north;
+    }
     find('[data-strip="south"]').style.background = dayStrip(map.south);
     find('[data-strip="north"]').style.background = dayStrip(map.north);
     choose(HOUR);
     slider.addEventListener('input', () => choose(slider.valueAsNumber));
-  },
 
-  frame({ weight, state, dt, reducedMotion }, { project }) {
-    // The visitor left: the sun waits at 10:00 for the next visit
-    if (weight === 0 && chosen !== HOUR) { choose(HOUR); sun = HOUR; }
-    if (sun !== chosen) { sun = reducedMotion ? chosen : approach(sun, chosen, 9, dt); if (Math.abs(sun - chosen) < 0.004) sun = chosen; }
-    // Moving away brings the hour back to 10 along with the scroll, so the neighbouring sections get their usual light
-    panels.scene.hour = lerp(HOUR, sun, smooth(weight * 1.1));
+    return ({ weight, state, dt, reducedMotion, slotRect }) => {
+      // The visitor left: the sun waits at 10:00 for the next visit
+      if (weight === 0 && chosen !== HOUR) { choose(HOUR); sun = HOUR; }
+      if (sun !== chosen) { sun = reducedMotion ? chosen : approach(sun, chosen, 9, dt); if (Math.abs(sun - chosen) < 0.004) sun = chosen; }
+      // Moving away brings the hour back to 10 along with the scroll, so the neighbouring sections get their usual light
+      scene.hour = lerp(HOUR, sun, smooth(weight * 1.1));
 
-    if (weight === 0) return;
-    map.draw(sun, weight, reducedMotion);
-    // The label repeats the clock, whatever the scroll and the slider do
-    const step = Math.round(state.hour * 12);
-    if (step !== labelStep) { labelStep = step; label.textContent = time(state.hour); }
+      if (weight === 0) return;
+      map.draw(sun, weight, reducedMotion);
+      // The label shows the hour of the scene, whether the scroll or the slider moves it
+      const time = formatHour(state.hour);
+      if (time !== shownTime) { shownTime = time; label.textContent = time; }
 
-    const on = weight > 0.85;
-    if (on !== tagsOn) { tagsOn = on; southTag.hidden = northTag.hidden = !on; }
-    if (weight < 0.5) return;
-    const box = slot.getBoundingClientRect(), s = project(map.southAt), n = project(map.northAt);
-    southTag.style.transform = `translate(${s.x - box.left}px, ${s.y - box.top}px)`;
-    northTag.style.transform = `translate(${n.x - box.left}px, ${n.y - box.top}px)`;
+      const on = weight > 0.85;
+      if (on !== tagsOn) { tagsOn = on; southTag.hidden = northTag.hidden = !on; }
+      if (weight < 0.5) return;
+      const s = project(map.southAt), n = project(map.northAt);
+      southTag.style.transform = `translate(${s.x - slotRect.left}px, ${s.y - slotRect.top}px)`;
+      northTag.style.transform = `translate(${n.x - slotRect.left}px, ${n.y - slotRect.top}px)`;
+    };
   },
 };

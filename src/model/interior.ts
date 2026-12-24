@@ -1,11 +1,12 @@
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial } from 'three';
+import { clamp01 } from '../core/math';
 import { Batch, ball, block, box, pebble, place, random, rod, tube, vary, wall } from './geo';
 import { material } from './materials';
 import { HOUSE as H, HX, KITCHEN_WINDOW, LAMP } from './plan';
 
 /** Battery charge over the day, 0..1: the sun fills it, the evening uses it. */
 export function batteryCharge(hour: number) {
-  const day = Math.min(1, Math.max(0, (hour - 7) / 9)), night = Math.min(1, Math.max(0, (hour - 19) / 11));
+  const day = clamp01((hour - 7) / 9), night = clamp01((hour - 19) / 11);
   return 0.18 + 0.8 * day * (2 - day) - 0.62 * night;
 }
 
@@ -87,10 +88,10 @@ export function createInterior() {
   root.add(b.build(material({}, { indoor: true })), s.build(shade));
 
   // Screens: charge bar, inverter display, router lights. Unlit, so they read at any hour.
-  const uniforms = { uCharge: { value: 0.5 }, uTime: { value: 0 }, uOn: { value: 1 } };
+  const uniforms = { uCharge: { value: 0.5 }, uTime: { value: 0 } };
   const bar = new Mesh(new PlaneGeometry(0.135, 0.4), new ShaderMaterial({
     uniforms, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: /* glsl */ `varying vec2 u; uniform float uCharge, uTime, uOn;
+    fragmentShader: /* glsl */ `varying vec2 u; uniform float uCharge, uTime;
       void main() {
         float n = 8.0, y = u.y * n, id = floor(y), fy = fract(y), w = fwidth(y);
         float seg = smoothstep(0.08, 0.08 + w, fy) * (1.0 - smoothstep(0.92 - w, 0.92, fy)) * step(0.09, u.x) * step(u.x, 0.91);
@@ -103,7 +104,7 @@ export function createInterior() {
   bar.position.set(bx, by + 0.015, bz + 0.0685); root.add(bar);
   const led = new Batch();
   led.add(box(0.1, 0.035, 0.002), '#7fe0a0', place([ix, iy + 0.05, back + 0.1072])); [-0.02, 0, 0.02].forEach((x, i) => led.add(box(0.008, 0.006, 0.004), i === 1 ? '#ffc42e' : '#5dff9a', place([-0.2 + x, sy + 0.026, back + 0.104])));
-  root.add(led.build(new MeshBasicMaterial({ vertexColors: true }), false, false) as Mesh);
-  const at = { battery: [bx, by, bz + 0.07], inverter: [ix, iy, back + 0.11], fridge: [fx, F + 0.42, fz + 0.13], router: [-0.2, sy + 0.04, back + 0.1], lamp: [LAMP.x, LAMP.y, LAMP.z] } as const;
+  root.add(led.build(new MeshBasicMaterial({ vertexColors: true }), false, false));
+  const at = { battery: [bx, by, bz + 0.07], fridge: [fx, F + 0.42, fz + 0.13], router: [-0.2, sy + 0.04, back + 0.1], lamp: [LAMP.x, LAMP.y, LAMP.z] } as const;
   return { root, uniforms, shade, at };
 }

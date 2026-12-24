@@ -10,31 +10,14 @@
 .site-header nav a[href$='#estimate'] { padding: 11px 18px; box-shadow: inset 0 0 0 2px var(--text); text-decoration: none; transition: background-color .2s, color .2s; }
 .site-header nav a[href$='#estimate']:hover { background: var(--ink); color: #fff; }
 .menu-btn { display: none; }
-.site-header:has(+ .lead-in-outage) { color: var(--ink-night); --text: var(--ink-night); --focus: var(--sun); }
+.site-header:has(+ main > .lead-in-outage) { color: var(--ink-night); --text: var(--ink-night); --focus: var(--sun); }
 
 .site-footer { padding: 0 var(--bar); background: var(--sky-night); }
 .site-footer > * { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; min-height: 100px; }
 .site-footer .logo { color: var(--ink-night); }
 .site-footer a:last-child { margin-left: auto; padding: 11px 0; font-weight: 600; }
 
-/* Clock: a small house under the sky of the current hour. Digits are its window. Shown in the style guide only */
-:root { --clock-w: 132px; }
-/* Stands on the bottom edge of the screen, in the page margin, so it covers as little text as possible */
-.clock { position: fixed; left: 0; bottom: 0; z-index: 4; width: var(--clock-w); pointer-events: none; }
-.clock svg { display: block; width: 100%; height: auto; overflow: hidden; }
-.clock__path { fill: none; stroke: #fff; stroke-width: 1.2; stroke-dasharray: 1.2 4.6; opacity: .75; }
-.clock__sun { fill: var(--sun); }
-.clock__moon { fill: #f5efd8; }
-.clock__stars { fill: #fff; opacity: 0; transition: opacity .6s; }
-.clock__house { fill: var(--ink); transition: fill .4s; }
-.clock text { font: 800 27px var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-anchor: middle; fill: #fff; transition: fill .4s; }
-.clock[data-night] .clock__stars { opacity: .85; }
-.clock[data-night] .clock__house { fill: var(--sky-night); }
-.clock[data-night] text { fill: var(--sun); }
-
 @media (max-width: 700px) {
-  :root { --clock-w: 88px; }
-  .clock { left: auto; right: 0; bottom: auto; top: 0; transition: opacity .2s; }
   .site-header { padding: 6px var(--page); min-height: 62px; }
   .site-header .logo { font-size: 32px; }
   .site-header.has-menu nav {

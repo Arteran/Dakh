@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Euler, InstancedMesh, Matrix4, Quaternion, TorusGeometry, Vector3 } from 'three';
+import { smooth } from '../core/math';
 import { Batch, ball, block, box, pebble, place, random, rod, tube, vary, type V3 } from './geo';
 import { material } from './materials';
 import { HOUSE as H, HX, STREET_LAMP, TREES } from './plan';
@@ -9,7 +10,7 @@ export const SITE = { a: { x: 1.8, z: -1.12, w: 0.86, d: 0.92 }, b: { x: -2.05, 
 const noise = (x: number, z: number) => Math.sin(x * 3.1 + z * 1.7) * 0.5 + Math.sin(x * 7.3 - z * 5.9 + 1.3) * 0.3 + Math.sin(x * 15.1 + z * 13.7) * 0.2;
 /** Distance to a rectangle, 0 inside. */
 const near = (x: number, z: number, cx: number, cz: number, w: number, d: number) => Math.hypot(Math.max(0, Math.abs(x - cx) - w / 2), Math.max(0, Math.abs(z - cz) - d / 2));
-const step = (d: number, r: number) => { const t = Math.min(1, d / r); return t * t * (3 - 2 * t); };
+const step = (d: number, r: number) => smooth(d / r);
 /** Soft contact shade on the lawn where something stands on it. */
 function contact(x: number, z: number) {
   let k = 1;

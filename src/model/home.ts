@@ -4,7 +4,6 @@ import { material, windowGlass, world } from './materials';
 import { DOOR, EAST_WINDOWS, FRONT_WINDOWS, HOUSE as H, HX, KITCHEN_WINDOW, SLOPE, WEST_WINDOWS, WINDOW } from './plan';
 
 const PLASTER = '#f1e8d8', TRIM = '#fbf8f1', STONE = '#a59a8c', CLAY = '#a45f4a', WOOD = '#8a5f3e';
-export const COLORS = { PLASTER, TRIM, STONE, CLAY, WOOD };
 
 /** One curved clay tile. Its lower edge is raised over the next course, which gives the roof its rhythm. */
 function tile(w: number, len: number) {

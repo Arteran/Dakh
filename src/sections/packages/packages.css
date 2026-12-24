@@ -30,7 +30,6 @@
 #packages .loads { display: flex; gap: 6px; }
 #packages .loads i { color: var(--ink); opacity: .22; }
 #packages .loads .is-on { opacity: 1; }
-#packages .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* All three texts share one cell, so the choice never moves the layout */
 #packages .stack { display: grid; }

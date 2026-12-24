@@ -7,25 +7,34 @@ import { createHouse } from './model/house';
 import { sections as all } from './sections';
 import { createChrome } from './ui/chrome';
 
-const app = document.querySelector<HTMLElement>('#app')!;
-const store = createStore({ panelCount: 12, gridPower: 1 });
-const stage = createStage(document.querySelector<HTMLCanvasElement>('#scene')!, createHouse(), store);
+const app = document.querySelector<HTMLElement>('#app')!, main = document.createElement('main');
 
-function mount(section: Section, id: string, html: string, className = '') {
+function append(section: Section, id: string, className = '') {
   const el = document.createElement('section');
-  el.id = id; el.className = className; el.innerHTML = html;
-  app.append(el); stage.add(section, el);
+  el.id = id; el.className = className; el.innerHTML = section.html;
+  main.append(el);
+  return { section, el };
 }
 
-// ?only=panels shows one section. An empty lead-in keeps the previous scene, so the scroll transition still plays.
-const only = new URLSearchParams(location.search).get('only');
-const index = all.findIndex((s) => s.id === only);
-const shown = index < 0 ? all : [all[index]];
-const chrome = createChrome(index < 0 ? all : shown);
-app.append(chrome.header);
-if (index > 0) { const prev = all[index - 1]; mount({ id: prev.id, scene: prev.scene, pose: prev.pose, html: '' }, `before-${only}`, '<div data-slot></div>', `lead-in lead-in-${prev.id}`); }
-shown.forEach((s) => mount(s, s.id, s.html));
-app.append(chrome.footer);
+// ?only=panels shows one section, in development. An empty lead-in keeps the previous scene, so the scroll transition still plays.
+const only = import.meta.env.DEV ? new URLSearchParams(location.search).get('only') : null;
+const index = all.findIndex((s) => s.id === only), shown = index < 0 ? all : [all[index]];
+const page: ReturnType<typeof append>[] = [];
+if (index > 0) { const { id, scene, pose } = all[index - 1]; page.push(append({ id, scene, pose, html: '<div data-slot></div>' }, `before-${only}`, `lead-in lead-in-${id}`)); }
+page.push(...shown.map((s) => append(s, s.id)));
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new Lenis({ autoRaf: true, anchors: true });
-if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+const chrome = createChrome(shown);
+app.append(chrome.header, main, chrome.footer);
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+async function start() {
+  const stage = createStage(document.querySelector<HTMLCanvasElement>('#scene')!, createHouse(), createStore({ panelCount: 12, gridPower: 1 }));
+  page.forEach(({ section, el }) => stage.add(section, el));
+  await stage.prepare();
+  // One loop: the page scrolls first, then the house is drawn in its new place
+  const lenis = new Lenis({ anchors: true });
+  const tick = (now: number) => { requestAnimationFrame(tick); lenis.raf(now); stage.frame(now); };
+  requestAnimationFrame(tick);
+}
+// Building the house takes a while, so the text is painted before it
+requestAnimationFrame(() => setTimeout(start));

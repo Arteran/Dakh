@@ -6,19 +6,18 @@ import { clockSky, createClock } from './clock';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 
-// Header, footer and clock are the real ones, not copies
-const chrome = createChrome(sections);
+// Header and footer are the real ones, not copies
+const chrome = createChrome(sections), clock = createClock();
 const hero = $('.sg-hero'), hourInput = $<HTMLInputElement>('#hour'), play = $<HTMLButtonElement>('#play');
 hero.prepend(chrome.header);
 document.body.append(chrome.footer);
 document.querySelectorAll<HTMLAnchorElement>('.site-header a, .site-footer .logo').forEach((a) => { a.href = `/${a.getAttribute('href')}`; });
 
-$('.sg-hero__clock').append(chrome.clock);
+$('.sg-hero__clock').append(clock.el);
 function show(hour: number) {
-  chrome.setHour(hour);
+  clock.setHour(hour);
   hero.style.background = clockSky(hour);
   hero.dataset.theme = hour < 5.76 || hour > 19.66 ? 'night' : 'day';
-  hourInput.style.setProperty('--at', String((hour - 5) / 19));
   const minutes = Math.round(hour * 12) * 5;
   hourInput.setAttribute('aria-valuetext', `${Math.floor(minutes / 60) % 24} година ${minutes % 60} хвилин`);
 }
@@ -47,11 +46,11 @@ const SKIES = [
 ];
 const css = getComputedStyle(document.documentElement);
 for (const s of SKIES) {
-  const el = document.createElement('div'), clock = createClock(), night = s.hour > 19;
+  const el = document.createElement('div'), small = createClock(), night = s.hour > 19;
   el.dataset.theme = night ? 'night' : 'day';
   el.style.background = `linear-gradient(in oklab, var(--sky-${s.from}), var(--sky-${s.to}))`;
   el.innerHTML = `<h3>${s.name}</h3><p>${s.text}</p><code>${css.getPropertyValue(`--sky-${s.to}`)}</code>`;
-  clock.setHour(s.hour); el.append(clock.el); $('.sg-sky').append(el);
+  small.setHour(s.hour); el.append(small.el); $('.sg-sky').append(el);
 }
 
 const state = (label: string, html: string) => `<div class="sg-state">${html}<span>${label}</span></div>`;

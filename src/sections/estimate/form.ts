@@ -1,10 +1,8 @@
+import { PACKAGES } from '../../core/packages';
 import type { AppStore, PanelCount } from '../../core/types';
-import { submitEstimate } from './submit';
+import { type EstimateRequest, submitEstimate } from './submit';
 import { checkAddress, checkPhone, formatPhone, nationalDigits } from './validate';
 
-const PACKAGES: { name: string; count: PanelCount }[] = [
-  { name: 'Базовий', count: 6 }, { name: 'Оптимальний', count: 12 }, { name: 'Автономний', count: 18 },
-];
 const describe = (count: PanelCount) => `${PACKAGES.find((p) => p.count === count)!.name}, ${count} панелей`;
 
 export const formHtml = `
@@ -14,7 +12,7 @@ export const formHtml = `
     <div class="request__pack" role="group" aria-labelledby="estimate-pack">
       <p id="estimate-pack">Ваш вибір: <b data-chosen></b></p>
       <div class="choices">${PACKAGES.map((p) => `
-        <button class="choice" type="button" data-count="${p.count}" aria-label="${p.count} панелей, ${p.name}"><span class="choice__title">${p.count}</span><span>${p.name}</span></button>`).join('')}
+        <button class="choice" type="button" data-count="${p.count}"><span class="choice__title">${p.count}<span class="sr"> панелей</span></span><span>${p.name}</span></button>`).join('')}
       </div>
     </div>
     <div class="field">
@@ -32,22 +30,22 @@ export const formHtml = `
   </form>
   <div class="request-done" hidden>
     <p class="time">23:00</p>
-    <h2 tabindex="-1">Дякуємо</h2>
-    <p class="lead" data-outcome></p>
+    <h2 tabindex="-1" aria-describedby="estimate-outcome"></h2>
+    <p class="lead" id="estimate-outcome"></p>
     <dl><div><dt>Адреса</dt><dd data-address></dd></div><div><dt>Телефон</dt><dd data-phone></dd></div><div><dt>Комплект</dt><dd data-pack></dd></div></dl>
     <p data-stars></p>
     <button class="btn btn--quiet" type="button" data-back>Повернутися до форми</button>
   </div>`;
 
-/** Wires the form up. `onDone` runs with true when the request is accepted and with false when the visitor returns to the form. */
-export function mountForm(root: HTMLElement, store: AppStore, onDone: (done: boolean) => void) {
+/** Wires the form up. `onDone` gets the number of panels in the request when it is answered, and null when the visitor returns to the form. */
+export function mountForm(root: HTMLElement, store: AppStore, onDone: (sentCount: PanelCount | null) => void) {
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const form = get<HTMLFormElement>('.request'), done = get('.request-done'), failure = get('[data-failure]');
   const send = get<HTMLButtonElement>('[type=submit]'), title = get('.request-done h2'), chosen = get('[data-chosen]');
 
   const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-count]')];
   choices.forEach((b) => b.addEventListener('click', () => store.set({ panelCount: Number(b.dataset.count) as PanelCount })));
-  const reopen = () => { done.hidden = true; form.hidden = false; onDone(false); };
+  const reopen = () => { done.hidden = true; form.hidden = false; onDone(null); };
   let shown = 0;
   store.subscribe(({ panelCount }) => {
     if (panelCount === shown) return;
@@ -78,24 +76,29 @@ export function mountForm(root: HTMLElement, store: AppStore, onDone: (done: boo
     failure.hidden = true;
     const wrong = fields.filter((f) => !f.validate());
     if (wrong.length) { wrong[0].input.focus(); return; }
-    const national = nationalDigits(phone.input.value)!, panelCount = store.state.panelCount;
+    const national = nationalDigits(phone.input.value)!;
+    const request: EstimateRequest = { address: address.input.value.trim(), phone: `+380${national}`, panelCount: store.state.panelCount };
     send.setAttribute('aria-disabled', 'true'); send.textContent = 'Надсилаємо';
+    let sent: boolean;
     try {
-      const { sent } = await submitEstimate({ address: address.input.value.trim(), phone: `+380${national}`, panelCount });
-      get('[data-outcome]').textContent = sent
-        ? 'Заявку отримали. Передзвонимо [КОЛИ ПЕРЕДЗВОНИМО].'
-        : 'Це попередній перегляд: форму ще не під’єднано. Заявку нікуди не надіслано й не збережено.';
-      get('[data-address]').textContent = address.input.value.trim();
-      get('[data-phone]').textContent = formatPhone(national);
-      get('[data-pack]').textContent = describe(panelCount);
-      get('[data-stars]').textContent = `Сузір’я над будинком склалося з ${panelCount} зірок: по одній на кожну панель вашого даху.`;
-      form.hidden = true; done.hidden = false;
-      onDone(true); title.focus({ preventScroll: true });
+      ({ sent } = await submitEstimate(request));
     } catch {
       failure.textContent = 'Не вдалося надіслати. Спробуйте ще раз або зателефонуйте: [ТЕЛЕФОН].'; failure.hidden = false;
+      return;
     } finally {
       send.removeAttribute('aria-disabled'); send.textContent = 'Отримати розрахунок';
     }
+    // The fields may have changed while the request was on its way: the answer shows what was really sent
+    title.textContent = sent ? 'Дякуємо' : 'Заявку не надіслано';
+    get('#estimate-outcome').textContent = sent
+      ? 'Заявку отримали. Передзвонимо [КОЛИ ПЕРЕДЗВОНИМО].'
+      : 'Це попередній перегляд: форму ще не під’єднано. Ваші дані нікуди не пішли й ніде не збереглися.';
+    get('[data-address]').textContent = request.address;
+    get('[data-phone]').textContent = formatPhone(national);
+    get('[data-pack]').textContent = describe(request.panelCount);
+    get('[data-stars]').textContent = `Сузір’я над будинком склалося з ${request.panelCount} зірок: по одній на кожну панель вашого даху.`;
+    form.hidden = true; done.hidden = false;
+    onDone(request.panelCount); title.focus({ preventScroll: true });
   });
   get('[data-back]').addEventListener('click', () => { reopen(); address.input.focus(); });
 }

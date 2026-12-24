@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Group, IcosahedronGeometry, Quaternion, Vector3 } from 'three';
+import { clamp01 } from '../core/math';
 import { Batch, pebble, place, random, rod, vary, type V3 } from './geo';
 import { material } from './materials';
 import { TREES } from './plan';
@@ -15,7 +16,7 @@ export function foliage(puffs: Puff[], leaves: number, size: number, dark: strin
   const A = new Color(dark), B = new Color(light), c = new Color(), lo = Math.min(...puffs.map((p) => p.at[1] - p.r)), hi = Math.max(...puffs.map((p) => p.at[1] + p.r));
   const mid = puffs.reduce((v, p) => v.add(new Vector3(...p.at)), new Vector3()).divideScalar(puffs.length);
   const n = new Vector3(), side = new Vector3(), along = new Vector3(), p = new Vector3(), q = new Quaternion(), soft = new Vector3();
-  const push = (v: Vector3, bright: number) => { pos.push(v.x, v.y, v.z); nor.push(soft.x, soft.y, soft.z); c.lerpColors(A, B, Math.min(1, Math.max(0, bright))); col.push(c.r, c.g, c.b); };
+  const push = (v: Vector3, bright: number) => { pos.push(v.x, v.y, v.z); nor.push(soft.x, soft.y, soft.z); c.lerpColors(A, B, clamp01(bright)); col.push(c.r, c.g, c.b); };
   puffs.forEach((f) => {
     const core = new IcosahedronGeometry(f.r * 0.86, 2), a = core.attributes.position;
     for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i); soft.copy(p).normalize(); p.y *= f.squash ?? 1; p.add(n.set(...f.at)); push(p, ((p.y - lo) / (hi - lo)) * 0.3); }

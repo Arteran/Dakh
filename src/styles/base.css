@@ -10,8 +10,9 @@ a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px
 /* Backgrounds paint under the canvas, content paints over it: no z-index on <section> itself */
 section { min-height: 100svh; padding: var(--s7) var(--page); display: grid; align-items: center; }
 section > * { position: relative; z-index: 2; }
+/* For screen readers only */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wrap { width: 100%; max-width: 1320px; margin-inline: auto; }
-.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px var(--s6); align-items: center; }
 [data-slot] { min-height: clamp(330px, 92vw, 540px); cursor: grab; touch-action: pan-y; }
 [data-slot]:active { cursor: grabbing; }
 
@@ -20,8 +21,9 @@ h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -.035em; }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -.02em; }
 
-/* The day as one continuous sky: each section starts with the colour the previous one ended with */
-#hero { padding-top: 120px; background: linear-gradient(in oklab, var(--sky-dawn-top), var(--sky-dawn) 62%, var(--sky-morning)); }
+/* The day as one continuous sky: each section starts with the colour the previous one ended with.
+   background-color is for browsers without "in oklab": they drop the gradient, and light text needs a dark ground */
+#hero { background: linear-gradient(in oklab, var(--sky-dawn-top), var(--sky-dawn) 62%, var(--sky-morning)); }
 #panels { background: var(--sky-morning); }
 /* The sunset lies on the border of two sections. Distances are in px, so on long phone layouts text never lands on it */
 #packages {
@@ -31,8 +33,9 @@ h3 { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -.02em; }
 #outage {
   padding-top: 240px;
   background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-ember) 70px, var(--sky-dusk) 140px, var(--sky-evening) 270px, var(--sky-deep));
+  background-color: var(--sky-evening);
 }
-#estimate { background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night)); }
+#estimate { background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night)); background-color: var(--sky-night); }
 
 /* Lead-ins of ?only=<id>: the sky the previous section leaves behind */
 .lead-in { min-height: 70svh; }

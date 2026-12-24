@@ -29,11 +29,11 @@ export function createSunline(stations: number) {
     if (i) {
       const from = points[i - 1], len = d.subVectors(p, from).length(), start = length;
       const g = tag(new CylinderGeometry(RADIUS, RADIUS, len, 10, Math.max(1, Math.round(len / 0.025)), true), (y) => start + y + len / 2);
-      parts.push(g.applyQuaternion(q.setFromUnitVectors(UP, d.normalize())).translate((p.x + from.x) / 2, (p.y + from.y) / 2, (p.z + from.z) / 2) as BufferGeometry);
+      parts.push(g.applyQuaternion(q.setFromUnitVectors(UP, d.normalize())).translate((p.x + from.x) / 2, (p.y + from.y) / 2, (p.z + from.z) / 2));
       length += len;
     }
     const at = length, station = i >= points.length - stations; if (station) marks.push(at);
-    parts.push(tag(new SphereGeometry(station ? RADIUS * 2.4 : RADIUS, 14, 10), () => at).translate(p.x, p.y, p.z) as BufferGeometry);
+    parts.push(tag(new SphereGeometry(station ? RADIUS * 2.4 : RADIUS, 14, 10), () => at).translate(p.x, p.y, p.z));
   });
   const geometry = mergeGeometries(parts);
   const uniforms = { uReach: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 } };

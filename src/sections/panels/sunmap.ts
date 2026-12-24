@@ -1,10 +1,10 @@
 import { Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import { sunDirection } from '../../core/daylight';
+import { PANEL_GRID as CELL } from '../../model/plan';
 
-/** The grid the model lays panels on: rows go from the ridge down. The same grid is measured on both slopes. */
-export const COLS = 6, ROWS = 3, CELLS = COLS * ROWS;
-/** Distances between cells, their size and the distance from the ridge to the first row, as in src/model/panels.ts. */
-export const CELL = { dx: 0.372, dz: 0.402, w: 0.358, d: 0.388, top: 0.27 };
+/** The same grid is measured on both slopes. */
+const { cols: COLS, rows: ROWS } = CELL;
+export const CELLS = COLS * ROWS;
 /** The part of the day the visitor can move the sun through. */
 export const DAY = { from: 8, to: 16, step: 0.25 };
 export const STEPS = (DAY.to - DAY.from) / DAY.step + 1;
