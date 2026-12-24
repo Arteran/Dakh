@@ -1,0 +1,23 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 400 17px/1.5 var(--font); color: var(--ink); background: var(--sky-morning); overflow-x: clip; }
+#scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.site-header { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; padding: 20px var(--page); }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.site-header a { color: inherit; padding: 10px 0; }
+/* Backgrounds paint under the canvas, content paints over it: no z-index on <section> itself */
+section { min-height: 100svh; padding: 88px var(--page); display: grid; align-items: center; }
+section > * { position: relative; z-index: 2; }
+.wrap { width: 100%; max-width: 1320px; margin-inline: auto; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px 48px; align-items: center; }
+[data-slot] { min-height: 540px; cursor: grab; touch-action: pan-y; }
+h1, h2 { margin: 0 0 24px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(42px, 6.2vw, 84px); }
+h2 { font-size: clamp(34px, 4.4vw, 58px); }
+#hero { background: linear-gradient(var(--sky-dawn-top), var(--sky-dawn) 60%, var(--sky-morning)); }
+#panels { background: var(--sky-morning); }
+#packages { background: linear-gradient(var(--sky-morning), var(--sky-noon) 80%, var(--sky-sunset)); }
+#outage { background: linear-gradient(var(--sky-sunset), var(--sky-dusk) 9%, var(--sky-evening) 24%, #111a33); color: var(--ink-night); }
+#estimate { background: linear-gradient(#111a33, var(--sky-night)); color: var(--ink-night); }
+.site-footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 28px var(--page); background: var(--sky-night); color: var(--ink-night); }
+.clock { position: fixed; left: var(--page); bottom: 20px; z-index: 4; padding: 8px 18px; background: var(--ink); color: #fff; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.lead-in { min-height: 70svh; }

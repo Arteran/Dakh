@@ -1,0 +1,15 @@
+:root {
+  --ink: #14213d;
+  --ink-night: #f2f4f8;
+  --sun: #ffc42e;
+  --sky-dawn-top: #ffd3a6;
+  --sky-dawn: #fdeccb;
+  --sky-morning: #d8ecf6;
+  --sky-noon: #a9d6f0;
+  --sky-sunset: #f0b184;
+  --sky-dusk: #6b4a68;
+  --sky-evening: #1a2442;
+  --sky-night: #0a1022;
+  --page: clamp(20px, 5vw, 72px);
+  --font: 'Onest Variable', system-ui, sans-serif;
+}
