@@ -1,0 +1,235 @@
+#packages .wrap {
+  display: grid;
+  align-items: start;
+  gap: var(--s4) var(--s6);
+  grid-template:
+    'house head' auto 'house choices' auto 'caption next' auto / minmax(0, 1.3fr)
+    minmax(400px, 1fr);
+}
+#packages .head {
+  grid-area: head;
+}
+#packages .head :is(h2, .lead) {
+  margin-bottom: var(--s3);
+}
+#packages h2 {
+  font-size: clamp(34px, 4vw, 58px);
+}
+#packages .narrow {
+  display: none;
+}
+#packages .choices {
+  grid-area: choices;
+}
+#packages .caption {
+  grid-area: caption;
+}
+#packages .next {
+  grid-area: next;
+}
+#packages .house {
+  grid-area: house;
+  align-self: stretch;
+  position: relative;
+  container-type: inline-size;
+  min-height: 440px;
+  margin-bottom: 96px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#packages .house[data-row] {
+  cursor: pointer;
+}
+
+/* What the sun feeds: the same four signs hang under the house and stand in every row of the list */
+#packages svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+#packages .tag {
+  --lead: 16px;
+  translate: -50% var(--lead);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 124px;
+  padding: 8px 6px;
+  line-height: 1.2;
+  text-align: center;
+  background: var(--surface);
+  color: var(--text-soft);
+}
+#packages .tag::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: 100%;
+  width: 2px;
+  height: var(--lead);
+  background: var(--surface);
+}
+#packages .tag[data-on],
+#packages .tag[data-on]::before {
+  background: var(--sun);
+  color: var(--ink);
+}
+#packages .tag svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Too narrow for words: the icons repeat those in the list */
+@container (max-width: 540px) {
+  #packages .tag {
+    --lead: 10px;
+    width: 40px;
+    padding: 7px;
+  }
+  #packages .tag span {
+    display: none;
+  }
+}
+
+#packages .choice__body {
+  text-wrap: balance;
+}
+#packages .choice__value {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+#packages .loads {
+  display: flex;
+  gap: 6px;
+}
+#packages .loads i {
+  color: var(--ink);
+  opacity: 0.22;
+}
+#packages .loads .is-on {
+  opacity: 1;
+}
+
+/* All three texts share one cell, so the choice never moves the layout */
+#packages .stack {
+  display: grid;
+}
+#packages .stack p {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  text-wrap: pretty;
+}
+#packages .stack .is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+#packages .caption {
+  width: 100%;
+  max-width: 30em;
+  justify-self: center;
+}
+#packages .caption__small {
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-s);
+  color: var(--text-soft);
+}
+
+#packages dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin: 0 0 var(--s4);
+}
+#packages dl div {
+  display: flex;
+  gap: var(--s2);
+}
+#packages dt {
+  color: var(--text-soft);
+}
+#packages dd {
+  margin: 0;
+  font-weight: 700;
+}
+#packages .next .btn {
+  width: 100%;
+}
+
+/* In two columns the leaving house crosses this text, so the text steps aside */
+@media (min-width: 961px) {
+  #packages :is(.caption, dl) {
+    transition: opacity 0.25s;
+  }
+  #packages[data-away] :is(.caption, dl) {
+    opacity: 0;
+  }
+}
+@media (max-width: 960px) {
+  #packages .wrap {
+    grid-template: 'head' 'house' 'choices' 'caption' 'next' / minmax(0, 1fr);
+  }
+  #packages .house {
+    min-height: clamp(250px, 68vw, 520px);
+    margin-bottom: 84px;
+  }
+  #packages :is(.choices, .caption, .next) {
+    width: 100%;
+    max-width: 430px;
+    justify-self: center;
+  }
+}
+@media (max-width: 700px) {
+  #packages .tag {
+    --lead: 10px;
+    width: 40px;
+    padding: 7px;
+  }
+  #packages .tag span {
+    display: none;
+  }
+  #packages .wide {
+    display: none;
+  }
+  #packages .narrow {
+    display: inline;
+  }
+  #packages .house {
+    margin-block: -24px 44px;
+  }
+}
+@media (max-width: 480px) {
+  #packages .choices {
+    gap: var(--s2);
+  }
+  #packages .choice {
+    padding-block: 12px;
+  }
+  #packages .choice__value {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+/* A phone held sideways: the whole island fits the height of the screen */
+@media (max-height: 500px) and (max-width: 960px) {
+  #packages .house {
+    min-height: 78svh;
+    margin-block: 0 72px;
+  }
+  #packages .tag {
+    --lead: 10px;
+    width: 40px;
+    padding: 7px;
+  }
+  #packages .tag span {
+    display: none;
+  }
+}
