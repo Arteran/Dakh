@@ -25,14 +25,17 @@ h3 { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -.02em; }
    background-color is for browsers without "in oklab": they drop the gradient, and light text needs a dark ground */
 #hero { background: linear-gradient(in oklab, var(--sky-dawn-top), var(--sky-dawn) 62%, var(--sky-morning)); }
 #panels { background: var(--sky-morning); }
-/* The sunset lies on the border of two sections. Distances are in px, so on long phone layouts text never lands on it */
+/* The sunset lies on the border of two sections. Distances are in px, so on long phone layouts text never lands on it.
+   --sunset scales it as a whole: a phone has no room for the full one */
+:root { --sunset: 1; }
+@media (max-width: 700px), (max-width: 960px) and (orientation: portrait) { :root { --sunset: .45; } }
 #packages {
-  padding-bottom: 240px;
-  background: linear-gradient(in oklab, var(--sky-morning), var(--sky-noon) calc(100% - 420px), var(--sky-haze) calc(100% - 170px), var(--sky-sunset));
+  padding-bottom: calc(240px * var(--sunset));
+  background: linear-gradient(in oklab, var(--sky-morning), var(--sky-noon) calc(100% - 420px * var(--sunset)), var(--sky-haze) calc(100% - 170px * var(--sunset)), var(--sky-sunset));
 }
 #outage {
-  padding-top: 240px;
-  background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-ember) 70px, var(--sky-dusk) 140px, var(--sky-evening) 270px, var(--sky-deep));
+  padding-top: calc(240px * var(--sunset));
+  background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-ember) calc(70px * var(--sunset)), var(--sky-dusk) calc(140px * var(--sunset)), var(--sky-evening) calc(270px * var(--sunset)), var(--sky-deep));
   background-color: var(--sky-evening);
 }
 #estimate { background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night)); background-color: var(--sky-night); }
