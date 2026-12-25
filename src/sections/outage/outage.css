@@ -36,9 +36,10 @@
 
 /* Labels are flags: the pole stands on the device, the text flies to the right of it */
 #outage .outage__tags { position: absolute; inset: 0; pointer-events: none; }
-#outage .tag { translate: -1px calc(-100% - var(--lead)); white-space: nowrap; max-width: none; }
-#outage .tag::before { left: 0; }
-#outage .tag::after { left: -2.5px; top: calc(100% + var(--lead) - 3.5px); width: 7px; height: 7px; box-shadow: none; }
+/* --shift: how far a label that fits on neither side of its pole slides back onto the screen */
+#outage .tag { --shift: 0px; translate: calc(-1px - var(--shift)) calc(-100% - var(--lead)); white-space: nowrap; max-width: none; }
+#outage .tag::before { left: var(--shift); }
+#outage .tag::after { left: calc(var(--shift) - 2.5px); top: calc(100% + var(--lead) - 3.5px); width: 7px; height: 7px; box-shadow: none; }
 #outage .tag.is-flipped { translate: calc(1px - 100%) calc(-100% - var(--lead)); }
 #outage .tag.is-flipped::before { left: auto; right: 0; }
 #outage .tag.is-flipped::after { left: auto; right: -2.5px; }
@@ -51,4 +52,8 @@
   #outage .outage__control { padding-top: 0; max-width: none; }
   #outage .lead { max-width: 34em; }
   #outage .btn { width: 100%; }
+}
+/* A phone held sideways: the labels stand on the roof there, so they need no room above it */
+@media (max-height: 500px) and (max-width: 700px) {
+  #outage .outage__house { height: 84svh; margin-block: 24px 40px; }
 }
