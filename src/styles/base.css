@@ -1,7 +1,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 var(--fs-m)/1.5 var(--font); color: var(--text); background: var(--sky-morning); overflow-x: clip; }
-#scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+/* Labels around the house may stick out of the screen. Cut them off here and not only on <body>: what <body> hides
+   still counts as page width on phones, and the browser zooms the whole page out to fit it */
+#app { overflow-x: clip; }
+#scene { position: fixed; inset: 0; z-index: 1; max-width: 100%; pointer-events: none; }
 
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

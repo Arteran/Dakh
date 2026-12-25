@@ -45,6 +45,10 @@
   #panels .panels { gap: var(--s2); }
   #panels .panels__slot { min-height: 0; height: 86vw; }
 }
-@media (min-width: 701px) and (max-width: 899px) {
+@media (min-width: 500px) and (max-width: 899px) {
   #panels .panels__slot { height: 96vw; }
+}
+/* A phone held sideways: the whole island fits the height of the screen */
+@media (max-height: 500px) and (max-width: 899px) {
+  #panels .panels__slot { height: 96svh; }
 }

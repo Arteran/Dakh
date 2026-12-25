@@ -55,6 +55,8 @@
   #packages :is(.choices, .caption, .next) { width: 100%; max-width: 430px; justify-self: center; }
 }
 @media (max-width: 700px) {
+  #packages .tag { --lead: 10px; width: 40px; padding: 7px; }
+  #packages .tag span { display: none; }
   #packages .wide { display: none; }
   #packages .narrow { display: inline; }
   #packages .house { margin-block: -24px 44px; }
@@ -63,4 +65,10 @@
   #packages .choices { gap: var(--s2); }
   #packages .choice { padding-block: 12px; }
   #packages .choice__value { display: flex; justify-content: space-between; align-items: center; }
+}
+/* A phone held sideways: the whole island fits the height of the screen */
+@media (max-height: 500px) and (max-width: 960px) {
+  #packages .house { min-height: 78svh; margin-block: 0 72px; }
+  #packages .tag { --lead: 10px; width: 40px; padding: 7px; }
+  #packages .tag span { display: none; }
 }

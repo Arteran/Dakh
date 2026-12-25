@@ -21,7 +21,7 @@ const TAKEOVER = 1.15, SPEED = 1.9;
 /** Labels stand in a staircase above the ridge: distance to the first step and between steps, px. */
 const FIRST = 12, STEP = 37;
 
-interface Tag { el: HTMLElement; name: 'battery' | Device; pin: Object3D; width: number; x: number; y: number; at: string; lead: number; flip: boolean }
+interface Tag { el: HTMLElement; name: 'battery' | Device; pin: Object3D; width: number; x: number; y: number; at: string; lead: number; flip: boolean; shift: number }
 
 const rnd = random(20);
 /** Stars marked "wide" or "tall" would shine through the text of the wide or the phone layout and are left out there. */
@@ -36,7 +36,7 @@ function mount(ctx: SectionContext): SectionFrame {
   const tags: Tag[] = [...layer.querySelectorAll<HTMLElement>('.tag')].map((t) => {
     const name = t.dataset.at as Tag['name'], pin = new Object3D();
     house.anchors[name].getWorldPosition(pin.position); pin.position.y += RISE[name]; ctx.extras.add(pin);
-    return { el: t, name, pin, width: 0, x: 0, y: 0, at: '', lead: -1, flip: false };
+    return { el: t, name, pin, width: 0, x: 0, y: 0, at: '', lead: -1, flip: false, shift: 0 };
   });
   const tagOf = (name: Tag['name']) => tags.find((t) => t.name === name)!, battery = tagOf('battery'), fridge = tagOf('fridge');
   const measure = () => tags.forEach((t) => { t.width = t.el.offsetWidth; });
@@ -80,6 +80,7 @@ function mount(ctx: SectionContext): SectionFrame {
     const near = weight > 0.9;
     if (!near && battery.el.hidden) return;
     const box = layer.getBoundingClientRect(), ridge = ctx.project(house.anchors.ridge).y, top = ridge + (innerHeight < 500 ? 58 : -FIRST); // on a phone held sideways they stand on the roof
+    const right = document.documentElement.clientWidth;
     for (const t of tags) { const p = ctx.project(t.pin); t.x = p.x; t.y = p.y; }
     // Turned by hand so far that the walls hide the room: the labels wait until the house turns back
     const facing = fridge.x - battery.x > (battery.y - ridge) * 0.43;
@@ -89,7 +90,8 @@ function mount(ctx: SectionContext): SectionFrame {
       const at = `translate(${Math.round(t.x - box.left)}px, ${Math.round(t.y - box.top)}px)`, lead = Math.max(20, Math.round(t.y - top + row * STEP));
       if (at !== t.at) t.el.style.transform = t.at = at;
       if (lead !== t.lead) t.el.style.setProperty('--lead', `${t.lead = lead}px`);
-      const flip = t.x + t.width > document.documentElement.clientWidth - 8;
+      const over = Math.max(0, Math.round(t.x + t.width - (right - 8))), flip = over > 0 && t.x - t.width > 8, shift = flip ? 0 : over;
+      if (shift !== t.shift) t.el.style.setProperty('--shift', `${t.shift = shift}px`);
       if (flip !== t.flip) t.el.classList.toggle('is-flipped', t.flip = flip);
       const hidden = !near || !facing || (t.name !== 'battery' && (!off || reach < wiring.arrival[t.name]));
       if (t.el.hidden !== hidden) t.el.hidden = hidden;

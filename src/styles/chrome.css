@@ -17,6 +17,11 @@
 .site-footer .logo { color: var(--ink-night); }
 .site-footer a:last-child { margin-left: auto; padding: 11px 0; font-weight: 600; }
 
+/* No room for one row: the name and what we do, then the contacts */
+@media (max-width: 1100px) {
+  .site-footer > * { padding-block: var(--s5); column-gap: var(--s5); }
+  .site-footer .logo + span { flex: 1 0 calc(100% - 140px); }
+}
 @media (max-width: 700px) {
   .site-header { padding: 6px var(--page); min-height: 62px; }
   .site-header .logo { font-size: 32px; }
@@ -33,7 +38,7 @@
   .site-header.has-menu nav a[href$='#estimate'] { box-shadow: none; color: var(--sun); }
   .has-menu .menu-btn { display: block; min-height: 44px; padding: 0 4px; border: 0; background: none; font: 600 var(--fs-m) var(--font); color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
   .is-open .menu-btn { outline-color: var(--sun); }
-  .site-footer { padding: var(--s5) var(--page); }
+  .site-footer { padding-inline: var(--page); }
   .site-footer a:last-child { margin-left: 0; }
 }
 @keyframes shade { from { opacity: 0; } }
