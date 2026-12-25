@@ -22,20 +22,31 @@ export function createChrome(sections: Pick<Section, 'id' | 'nav'>[]) {
 function addMenu(header: HTMLElement) {
   header.classList.add('has-menu');
   const button = document.createElement('button');
-  button.className = 'menu-btn'; button.type = 'button';
+  button.className = 'menu-btn';
+  button.type = 'button';
   button.setAttribute('aria-controls', 'site-nav');
   header.querySelector('nav')!.before(button);
   const set = (open: boolean) => {
     header.classList.toggle('is-open', open);
-    button.setAttribute('aria-expanded', String(open)); button.textContent = open ? 'Закрити' : 'Меню';
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Закрити' : 'Меню';
     // The page behind the open menu is only seen: no scroll (see chrome.css), no focus
-    document.querySelectorAll<HTMLElement>('main, .site-footer').forEach((el) => { el.inert = open; });
+    document.querySelectorAll<HTMLElement>('main, .site-footer').forEach((el) => {
+      el.inert = open;
+    });
   };
   set(false);
   button.addEventListener('click', () => set(!header.classList.contains('is-open')));
   header.querySelector('nav')!.addEventListener('click', () => set(false));
-  header.addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('is-open')) { set(false); button.focus(); } });
+  header.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) {
+      set(false);
+      button.focus();
+    }
+  });
   // The shade over the page belongs to the header, so a tap on it is a tap on the header itself
-  header.addEventListener('click', (e) => { if (e.target === header) set(false); });
+  header.addEventListener('click', (e) => {
+    if (e.target === header) set(false);
+  });
   matchMedia('(min-width: 701px)').addEventListener('change', () => set(false));
 }

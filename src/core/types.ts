@@ -18,7 +18,11 @@ export interface SceneState {
 }
 
 /** How the camera looks at the house. Radians; zoom 1 fits the island into the section slot. */
-export interface Pose { yaw: number; pitch: number; zoom: number }
+export interface Pose {
+  yaw: number;
+  pitch: number;
+  zoom: number;
+}
 
 /** Choices the visitor made. Shared by all sections. */
 export interface AppState {

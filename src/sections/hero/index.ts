@@ -6,7 +6,8 @@ import { TARGET } from '../../core/stage';
 import type { Section } from '../../core/types';
 import { createMarks } from './marks';
 
-const BEFORE_DAWN = 6, OPENING = 7.4;
+const BEFORE_DAWN = 6,
+  OPENING = 7.4;
 /** Hours the sun gains over the first part of the scroll, before the stage starts blending into 10:00. */
 const EARLY_SCROLL = 0.9;
 const RISE_SECONDS = 3.4;
@@ -27,14 +28,21 @@ export const hero: Section = {
     <a class="hero__next" href="#panels">Гортайте вниз: о 10:00 ляжуть панелі</a>`,
 
   mount({ el, extras, store, scene, project }) {
-    const disc = el.querySelector<HTMLElement>('.hero__sun')!, veil = el.querySelector<HTMLElement>('.hero__veil')!;
-    const marks = createMarks(), sunPoint = new Object3D(), dir = new Vector3();
+    const disc = el.querySelector<HTMLElement>('.hero__sun')!,
+      veil = el.querySelector<HTMLElement>('.hero__veil')!;
+    const marks = createMarks(),
+      sunPoint = new Object3D(),
+      dir = new Vector3();
     extras.add(sunPoint, marks.root);
     store.subscribe((s) => marks.choose(s.panelCount));
 
     // The sunrise plays once, and only for those who start at the top
-    const fromDawn = !matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 10 && !location.hash;
-    let risen = fromDawn ? 0 : 1, started = false, redness = -1, faded = -1;
+    const fromDawn =
+      !matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 10 && !location.hash;
+    let risen = fromDawn ? 0 : 1,
+      started = false,
+      redness = -1,
+      faded = -1;
     if (fromDawn) scene.hour = BEFORE_DAWN;
 
     return ({ weight, state, dt, reducedMotion }) => {
@@ -42,13 +50,18 @@ export const hero: Section = {
       started = true;
       risen = Math.min(1, risen + dt / RISE_SECONDS);
       const ease = 1 - (1 - risen) ** 3;
-      scene.hour = lerp(BEFORE_DAWN, OPENING, ease) + EARLY_SCROLL * clamp01(scrollY / (innerHeight * 0.45));
+      scene.hour =
+        lerp(BEFORE_DAWN, OPENING, ease) + EARLY_SCROLL * clamp01(scrollY / (innerHeight * 0.45));
 
       // The key light never drops below 10 degrees; before dawn it is off, and the disc is still under the edge of the island
       sunDirection(state.hour, dir);
-      const below = 1 - ramp(ease, 0, 0.92), away = ramp(state.hour, OPENING, 10);
+      const below = 1 - ramp(ease, 0, 0.92),
+        away = ramp(state.hour, OPENING, 10);
       // The sun orbits the point the camera looks at, so its place on screen matches the direction of the shadows
-      sunPoint.position.copy(dir).multiplyScalar(lerp(2.75, 4.4, away)).add(TARGET);
+      sunPoint.position
+        .copy(dir)
+        .multiplyScalar(lerp(2.75, 4.4, away))
+        .add(TARGET);
       sunPoint.position.y -= below * 2.2;
       // Large at the horizon, smaller the higher it climbs
       const { x, y } = project(sunPoint);
@@ -59,10 +72,17 @@ export const hero: Section = {
 
       // In one column the house flies down across the text: plain text steps aside (see hero.css), the button stays
       const fade = Math.round((1 - ramp(weight, 0.88, 0.99)) * 50) / 50;
-      if (fade !== faded) { faded = fade; el.style.setProperty('--passing', String(fade)); }
+      if (fade !== faded) {
+        faded = fade;
+        el.style.setProperty('--passing', String(fade));
+      }
 
       const red = Math.round((1 - ease) * 50) / 50;
-      if (red !== redness) { redness = red; veil.style.opacity = String(red); disc.style.setProperty('--red', `${red * 65}%`); }
+      if (red !== redness) {
+        redness = red;
+        veil.style.opacity = String(red);
+        disc.style.setProperty('--red', `${red * 65}%`);
+      }
     };
   },
 };

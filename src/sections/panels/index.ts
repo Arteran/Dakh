@@ -12,16 +12,19 @@ const stepOf = (hour: number) => Math.round((hour - DAY.from) / DAY.step);
 
 /** The light of one slope through the day, painted with the colours of the roof map. */
 function dayStrip(light: SlopeLight) {
-  const c = new Color(), stops: string[] = [];
+  const c = new Color(),
+    stops: string[] = [];
   for (let s = 0; s < STEPS; s++) {
-    let sum = 0; for (let i = 0; i < CELLS; i++) sum += light.cells[s * CELLS + i];
+    let sum = 0;
+    for (let i = 0; i < CELLS; i++) sum += light.cells[s * CELLS + i];
     stops.push(`${lightColor(sum / CELLS, c).getStyle()} ${((s / (STEPS - 1)) * 100).toFixed(1)}%`);
   }
   return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
 
 export const panels: Section = {
-  id: 'panels', nav: 'Як це працює',
+  id: 'panels',
+  nav: 'Як це працює',
   scene: { hour: HOUR, panels: 1, open: 0, home: 0, neighbors: 0 },
   // From above and from the west: the only side that shows both slopes, the chimney and its shadow
   pose: { yaw: -0.98, pitch: 0.86, zoom: 1 },
@@ -53,16 +56,27 @@ export const panels: Section = {
   mount({ el, house, extras, scene, project }) {
     const find = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
     const map = createRoofMap(house, extras);
-    const slider = find<HTMLInputElement>('#panels-sun'), control = find('.panels__day'), label = find('.time'), northText = find('[data-north]');
-    const southTag = find('[data-tag="south"]'), northTag = find('[data-tag="north"]');
+    const slider = find<HTMLInputElement>('#panels-sun'),
+      control = find('.panels__day'),
+      label = find('.time'),
+      northText = find('[data-north]');
+    const southTag = find('[data-tag="south"]'),
+      northTag = find('[data-tag="north"]');
     /** Where the visitor put the sun, and where it is on its way there. */
-    let chosen = HOUR, sun = HOUR, shownTime = '', tagsOn = false;
+    let chosen = HOUR,
+      sun = HOUR,
+      shownTime = '',
+      tagsOn = false;
 
     function choose(hour: number) {
       chosen = hour;
-      const north = map.north.shaded[stepOf(hour)] === CELLS ? 'весь у тіні' : 'слабке світло й тінь';
+      const north =
+        map.north.shaded[stepOf(hour)] === CELLS ? 'весь у тіні' : 'слабке світло й тінь';
       slider.value = String(hour);
-      slider.setAttribute('aria-valuetext', `${formatHour(hour)}. Південний схил: на сонці. Північний схил: ${north}`);
+      slider.setAttribute(
+        'aria-valuetext',
+        `${formatHour(hour)}. Південний схил: на сонці. Північний схил: ${north}`,
+      );
       control.style.setProperty('--at', String((hour - DAY.from) / (DAY.to - DAY.from)));
       northText.textContent = north;
     }
@@ -73,8 +87,14 @@ export const panels: Section = {
 
     return ({ weight, state, dt, reducedMotion, slotRect }) => {
       // The visitor left: the sun waits at 10:00 for the next visit
-      if (weight === 0 && chosen !== HOUR) { choose(HOUR); sun = HOUR; }
-      if (sun !== chosen) { sun = reducedMotion ? chosen : approach(sun, chosen, 9, dt); if (Math.abs(sun - chosen) < 0.004) sun = chosen; }
+      if (weight === 0 && chosen !== HOUR) {
+        choose(HOUR);
+        sun = HOUR;
+      }
+      if (sun !== chosen) {
+        sun = reducedMotion ? chosen : approach(sun, chosen, 9, dt);
+        if (Math.abs(sun - chosen) < 0.004) sun = chosen;
+      }
       // Moving away brings the hour back to 10 along with the scroll, so the neighbouring sections get their usual light
       scene.hour = lerp(HOUR, sun, smooth(weight * 1.1));
 
@@ -82,12 +102,19 @@ export const panels: Section = {
       map.draw(sun, weight, reducedMotion);
       // The label shows the hour of the scene, whether the scroll or the slider moves it
       const time = formatHour(state.hour);
-      if (time !== shownTime) { shownTime = time; label.textContent = time; }
+      if (time !== shownTime) {
+        shownTime = time;
+        label.textContent = time;
+      }
 
       const on = weight > 0.85;
-      if (on !== tagsOn) { tagsOn = on; southTag.hidden = northTag.hidden = !on; }
+      if (on !== tagsOn) {
+        tagsOn = on;
+        southTag.hidden = northTag.hidden = !on;
+      }
       if (weight < 0.5) return;
-      const s = project(map.southAt), n = project(map.northAt);
+      const s = project(map.southAt),
+        n = project(map.northAt);
       southTag.style.transform = `translate(${s.x - slotRect.left}px, ${s.y - slotRect.top}px)`;
       northTag.style.transform = `translate(${n.x - slotRect.left}px, ${n.y - slotRect.top}px)`;
     };

@@ -1,55 +1,174 @@
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 400 var(--fs-m)/1.5 var(--font); color: var(--text); background: var(--sky-morning); overflow-x: clip; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font: 400 var(--fs-m)/1.5 var(--font);
+  color: var(--text);
+  background: var(--sky-morning);
+  overflow-x: clip;
+}
 /* Labels around the house may stick out of the screen. Cut them off here and not only on <body>: what <body> hides
    still counts as page width on phones, and the browser zooms the whole page out to fit it */
-#app { overflow-x: clip; }
-#scene { position: fixed; inset: 0; z-index: 1; max-width: 100%; pointer-events: none; }
+#app {
+  overflow-x: clip;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  max-width: 100%;
+  pointer-events: none;
+}
 
-label[for] { cursor: pointer; }
-a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-::selection { background: var(--sun); color: var(--ink); }
+label[for] {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
 
 /* Backgrounds paint under the canvas, content paints over it: no z-index on <section> itself */
-section { min-height: 100svh; padding: var(--s7) var(--page); display: grid; align-items: center; }
-section > * { position: relative; z-index: 2; }
+section {
+  min-height: 100svh;
+  padding: var(--s7) var(--page);
+  display: grid;
+  align-items: center;
+}
+section > * {
+  position: relative;
+  z-index: 2;
+}
 /* For screen readers only */
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.wrap { width: 100%; max-width: 1320px; margin-inline: auto; }
-[data-slot] { min-height: clamp(330px, 92vw, 540px); cursor: grab; touch-action: pan-y; }
-[data-slot]:active { cursor: grabbing; }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+[data-slot] {
+  min-height: clamp(330px, 92vw, 540px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+[data-slot]:active {
+  cursor: grabbing;
+}
 
-h1, h2, h3 { margin: 0 0 var(--s4); font-weight: 800; letter-spacing: -.03em; line-height: 1.04; text-wrap: balance; }
-h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -.035em; }
-h2 { font-size: var(--fs-h2); }
-h3 { font-size: var(--fs-h3); line-height: 1.15; letter-spacing: -.02em; }
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--s4);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--fs-h1);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: var(--fs-h2);
+}
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
 
 /* The day as one continuous sky: each section starts with the colour the previous one ended with.
    background-color is for browsers without "in oklab": they drop the gradient, and light text needs a dark ground */
-#hero { background: linear-gradient(in oklab, var(--sky-dawn-top), var(--sky-dawn) 62%, var(--sky-morning)); }
-#panels { background: var(--sky-morning); }
+#hero {
+  background: linear-gradient(
+    in oklab,
+    var(--sky-dawn-top),
+    var(--sky-dawn) 62%,
+    var(--sky-morning)
+  );
+}
+#panels {
+  background: var(--sky-morning);
+}
 /* The sunset lies on the border of two sections. Distances are in px, so on long phone layouts text never lands on it.
    --sunset scales it as a whole: a phone has no room for the full one */
-:root { --sunset: 1; }
-@media (max-width: 700px), (max-width: 960px) and (orientation: portrait) { :root { --sunset: .45; } }
+:root {
+  --sunset: 1;
+}
+@media (max-width: 700px), (max-width: 960px) and (orientation: portrait) {
+  :root {
+    --sunset: 0.45;
+  }
+}
 #packages {
   padding-bottom: calc(240px * var(--sunset));
-  background: linear-gradient(in oklab, var(--sky-morning), var(--sky-noon) calc(100% - 420px * var(--sunset)), var(--sky-haze) calc(100% - 170px * var(--sunset)), var(--sky-sunset));
+  background: linear-gradient(
+    in oklab,
+    var(--sky-morning),
+    var(--sky-noon) calc(100% - 420px * var(--sunset)),
+    var(--sky-haze) calc(100% - 170px * var(--sunset)),
+    var(--sky-sunset)
+  );
 }
 #outage {
   padding-top: calc(240px * var(--sunset));
-  background: linear-gradient(in oklab, var(--sky-sunset), var(--sky-ember) calc(70px * var(--sunset)), var(--sky-dusk) calc(140px * var(--sunset)), var(--sky-evening) calc(270px * var(--sunset)), var(--sky-deep));
+  background: linear-gradient(
+    in oklab,
+    var(--sky-sunset),
+    var(--sky-ember) calc(70px * var(--sunset)),
+    var(--sky-dusk) calc(140px * var(--sunset)),
+    var(--sky-evening) calc(270px * var(--sunset)),
+    var(--sky-deep)
+  );
   background-color: var(--sky-evening);
 }
-#estimate { background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night)); background-color: var(--sky-night); }
+#estimate {
+  background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night));
+  background-color: var(--sky-night);
+}
 
 /* Lead-ins of ?only=<id>: the sky the previous section leaves behind */
-.lead-in { min-height: 70svh; }
-.lead-in-hero { background: linear-gradient(in oklab, var(--sky-dawn), var(--sky-morning)); }
-.lead-in-packages { background: linear-gradient(in oklab, var(--sky-noon), var(--sky-haze) 70%, var(--sky-sunset)); }
-.lead-in-outage { background: var(--sky-deep); }
+.lead-in {
+  min-height: 70svh;
+}
+.lead-in-hero {
+  background: linear-gradient(in oklab, var(--sky-dawn), var(--sky-morning));
+}
+.lead-in-packages {
+  background: linear-gradient(in oklab, var(--sky-noon), var(--sky-haze) 70%, var(--sky-sunset));
+}
+.lead-in-outage {
+  background: var(--sky-deep);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

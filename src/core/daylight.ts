@@ -25,7 +25,16 @@ const TABLE: Row[] = [
   [23.0, '#b4c9f8', 1.75, '#667cba', '#2c345a', 1.1, '#101c44', '#3a4c84'],
   [24.0, '#b4c9f8', 1.75, '#667cba', '#2c345a', 1.1, '#101c44', '#3a4c84'],
 ];
-const KEYS = TABLE.map(([hour, key, power, sky, ground, fill, top, low]) => ({ hour, power, fill, key: new Color(key), sky: new Color(sky), ground: new Color(ground), top: new Color(top), low: new Color(low) }));
+const KEYS = TABLE.map(([hour, key, power, sky, ground, fill, top, low]) => ({
+  hour,
+  power,
+  fill,
+  key: new Color(key),
+  sky: new Color(sky),
+  ground: new Color(ground),
+  top: new Color(top),
+  low: new Color(low),
+}));
 
 const MOONRISE = 19.25;
 const MOON = new Vector3(-0.55, 0.8, 0.62).normalize();
@@ -37,26 +46,40 @@ export function keyDirection(hour: number, out = new Vector3()): Vector3 {
 
 const found = { a: KEYS[0], b: KEYS[1], t: 0 };
 function at(hour: number) {
-  let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].hour <= hour) i++;
-  found.a = KEYS[i]; found.b = KEYS[i + 1]; found.t = clamp01((hour - found.a.hour) / (found.b.hour - found.a.hour));
+  let i = 0;
+  while (i < KEYS.length - 2 && KEYS[i + 1].hour <= hour) i++;
+  found.a = KEYS[i];
+  found.b = KEYS[i + 1];
+  found.t = clamp01((hour - found.a.hour) / (found.b.hour - found.a.hour));
   return found;
 }
 
 /** Colours of the sky as seen in glass, and the strength of the sun or moon in it. */
 export function reflectedSky(hour: number, top: Color, low: Color, sun: Color) {
   const { a, b, t } = at(hour);
-  top.lerpColors(a.top, b.top, t); low.lerpColors(a.low, b.low, t);
+  top.lerpColors(a.top, b.top, t);
+  low.lerpColors(a.low, b.low, t);
   sun.lerpColors(a.key, b.key, t).multiplyScalar(lerp(a.power, b.power, t) * 0.25);
 }
 
 /** One shadow-casting key light, a sky dome, and a faint shadowless light that models the shaded side. */
 export function createDaylight() {
   const root = new Group();
-  const key = new DirectionalLight('#fff', 3), fill = new DirectionalLight('#fff', 0.4), sky = new HemisphereLight('#fff', '#888', 1);
+  const key = new DirectionalLight('#fff', 3),
+    fill = new DirectionalLight('#fff', 0.4),
+    sky = new HemisphereLight('#fff', '#888', 1);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012;
-  Object.assign(key.shadow.camera, { left: -3.7, right: 3.7, top: 3.5, bottom: -3.5, near: 2, far: 18 });
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.012;
+  Object.assign(key.shadow.camera, {
+    left: -3.7,
+    right: 3.7,
+    top: 3.5,
+    bottom: -3.5,
+    near: 2,
+    far: 18,
+  });
   root.add(key, key.target, fill, sky);
   const dir = new Vector3();
   return {
@@ -64,12 +87,17 @@ export function createDaylight() {
     set(hour: number) {
       const { a, b, t } = at(hour);
       keyDirection(hour, dir);
-      key.color.lerpColors(a.key, b.key, t); key.intensity = lerp(a.power, b.power, t);
+      key.color.lerpColors(a.key, b.key, t);
+      key.intensity = lerp(a.power, b.power, t);
       key.position.copy(dir).multiplyScalar(10);
       // Shadows are sharp at noon and softer when the sun is low or the moon is up
       key.shadow.radius = lerp(5.5, 2.6, ramp(dir.y, 0.25, 0.8) * (1 - ramp(hour, 19, 19.3)));
-      sky.color.lerpColors(a.sky, b.sky, t); sky.groundColor.lerpColors(a.ground, b.ground, t); sky.intensity = lerp(a.fill, b.fill, t);
-      fill.color.copy(sky.color); fill.intensity = sky.intensity * 0.45; fill.position.set(-dir.x * 8, 4, 6);
+      sky.color.lerpColors(a.sky, b.sky, t);
+      sky.groundColor.lerpColors(a.ground, b.ground, t);
+      sky.intensity = lerp(a.fill, b.fill, t);
+      fill.color.copy(sky.color);
+      fill.intensity = sky.intensity * 0.45;
+      fill.position.set(-dir.x * 8, 4, 6);
     },
   };
 }

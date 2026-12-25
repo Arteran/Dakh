@@ -41,11 +41,12 @@
   --bar: max(var(--page), calc((100% - 1320px) / 2));
   --control: 56px;
 
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Colours by role. Components use only these, so they follow the time of day on their own */
-:root, [data-theme='day'] {
+:root,
+[data-theme='day'] {
   --text: var(--ink);
   --text-soft: #36425e;
   --line: #4b5a78;
@@ -63,7 +64,10 @@
   --tag: var(--ink);
   --tag-text: #ffffff;
 }
-[data-theme='night'], #outage, #estimate, .site-footer {
+[data-theme='night'],
+#outage,
+#estimate,
+.site-footer {
   --text: var(--ink-night);
   --text-soft: #b9c3da;
   --line: #7f8db3;
@@ -81,4 +85,9 @@
   --tag: var(--ink-night);
   --tag-text: var(--ink);
 }
-[data-theme], #outage, #estimate, .site-footer { color: var(--text); }
+[data-theme],
+#outage,
+#estimate,
+.site-footer {
+  color: var(--text);
+}
