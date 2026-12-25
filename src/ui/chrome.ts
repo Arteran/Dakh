@@ -1,3 +1,4 @@
+import { CONTACTS } from '../core/contacts';
 import type { Section } from '../core/types';
 
 const LOGO = '<a class="logo" href="#hero">Дах</a>';
@@ -12,7 +13,7 @@ export function createChrome(sections: Pick<Section, 'id' | 'nav'>[]) {
 
   const footer = document.createElement('footer');
   footer.className = 'site-footer';
-  footer.innerHTML = `<div>${LOGO}<span>Сонячні станції для приватних будинків</span><span>[ТЕЛЕФОН]</span><span>[МІСТО]</span><a href="#hero">Почати день спочатку</a></div>`;
+  footer.innerHTML = `<div>${LOGO}<span>Сонячні станції для приватних будинків</span><a class="site-footer__phone" href="tel:${CONTACTS.phone.replace(/\s/g, '')}">${CONTACTS.phone}</a><span>${CONTACTS.city}</span><a href="#hero">Почати день спочатку</a></div>`;
 
   return { header, footer };
 }
