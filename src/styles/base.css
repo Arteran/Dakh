@@ -6,6 +6,7 @@ body { margin: 0; font: 400 var(--fs-m)/1.5 var(--font); color: var(--text); bac
 #app { overflow-x: clip; }
 #scene { position: fixed; inset: 0; z-index: 1; max-width: 100%; pointer-events: none; }
 
+label[for] { cursor: pointer; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 ::selection { background: var(--sun); color: var(--ink); }
