@@ -1,0 +1,179 @@
+/* Layers, back to front: sky, sun, headline, house (the canvas, z-index 1), text and controls */
+#hero {
+  --px: max(var(--page), calc((100vw - 1320px) / 2));
+  position: relative;
+  padding: 76px 0 0;
+  grid-template-rows: auto minmax(200px, 1fr) auto auto;
+  align-items: start;
+
+  > h1 {
+    z-index: 0;
+    margin: 0;
+    padding-inline: var(--px);
+    font-size: clamp(52px, min(17.6vw, 9.6svh), 150px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    text-wrap: nowrap;
+
+    span {
+      display: block;
+    }
+  }
+}
+
+.hero {
+  /* Taller than the section, so the sun can hang over the border with the next one; clips it at the screen edge */
+  #hero > &__sky {
+    position: absolute;
+    inset: 0 0 -60svh;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  &__veil {
+    position: absolute;
+    inset: 0 0 60svh;
+    background: linear-gradient(
+      in oklab,
+      var(--sky-sunset),
+      var(--sky-dawn-top) 70%,
+      var(--sky-morning)
+    );
+
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0;
+    }
+  }
+  &__sun {
+    --size: calc(2.4 * clamp(150px, min(42vw, 38svh), 440px));
+    --hue: color-mix(in oklab, var(--sky-ember) var(--red, 0%), var(--sun));
+    --halo: color-mix(in oklab, var(--sky-sunset) var(--red, 0%), var(--sun-light));
+    position: absolute;
+    left: calc(var(--size) / -2);
+    top: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(
+      closest-side,
+      var(--hue) 41.5%,
+      color-mix(in oklab, var(--halo) 70%, transparent) 41.9%,
+      transparent
+    );
+    will-change: transform;
+    opacity: 0; /* until the model is ready and the sun has its place */
+  }
+
+  &__house {
+    width: 100%;
+    min-height: 0;
+    height: calc(100% + 4px);
+    margin-top: -20px;
+  }
+  &__text {
+    padding-inline: var(--px);
+
+    .btn {
+      width: 100%;
+    }
+  }
+  &__next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: var(--s2) var(--px) var(--s3);
+    font-weight: 600;
+    text-decoration-color: transparent;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+    &::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      margin-top: -5px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+    }
+  }
+
+  @media (max-width: 899px) {
+    &__text .lead,
+    &__next {
+      opacity: calc(1 - var(--passing, 0));
+    }
+    &__next:focus-visible {
+      opacity: 1;
+    }
+  }
+}
+
+#hero {
+  /* Room for two lines of headline */
+  @media (min-width: 600px) {
+    > h1 {
+      font-size: min(11.6vw, 11svh);
+
+      span:not(:first-child) {
+        display: inline;
+      }
+    }
+    .hero__text .btn {
+      width: auto;
+    }
+  }
+  @media (min-width: 701px) {
+    padding-top: 88px;
+
+    > .hero__next {
+      justify-self: start;
+      min-height: 60px;
+      margin: 32px 0 16px var(--px);
+    }
+  }
+
+  /* The house is fitted between the last line of the headline and the bottom edge.
+     --u is one scene unit in px: 1.4 of them are above the centre of the slot (chimney), 2.47 below it (corner of the plot) */
+  @media (min-width: 900px) {
+    --h: max(100svh, 620px);
+    --fs: min(11.6vw, 26svh - 52px, 176px);
+    --top: calc(80px + 1.84 * var(--fs));
+    --u: calc((var(--h) - 16px - var(--top)) / 3.87);
+    display: block;
+    height: var(--h);
+    min-height: 0;
+
+    > h1 {
+      font-size: max(var(--fs), 104px);
+    }
+    > .hero__house {
+      position: absolute;
+      right: 1%;
+      top: calc(var(--top) - 0.95 * var(--u));
+      width: 68%;
+      height: calc(4.7 * var(--u));
+      margin: 0;
+    }
+    > .hero__text {
+      position: absolute;
+      left: var(--px);
+      bottom: 116px;
+      width: min(27vw, 380px);
+      padding: 0;
+    }
+    > .hero__next {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      margin-top: 0;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1199px) {
+    > .hero__next {
+      width: 210px;
+    }
+  }
+}

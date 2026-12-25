@@ -1,6 +1,6 @@
 import { Tag } from '@/components/ui/Tag';
 import { usePanelsScene } from '@/hooks/usePanelsScene';
-import './panels.css';
+import './panels.scss';
 import { SunControl } from './SunControl';
 
 export function PanelsSection() {

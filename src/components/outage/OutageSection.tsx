@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Tag } from '@/components/ui/Tag';
 import { useOutage } from '@/hooks/useOutage';
-import './outage.css';
+import './outage.scss';
 import { OutageControl } from './OutageControl';
 import { StarField } from './StarField';
 

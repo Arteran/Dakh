@@ -1,21 +1,15 @@
 import clsx from 'clsx';
 import { type KeyboardEvent, type MouseEvent, useRef } from 'react';
+import { SECTIONS } from '@/constants/sections';
 import { useMenu } from '@/contexts/MenuContext';
-import type { SectionView } from '@/types/scene';
-import './layout.css';
+import './layout.scss';
 import { Logo } from './Logo';
 
-interface HeaderProps {
-  sections: SectionView[];
-  /** The page of the sections, for links from other pages. */
-  base?: string;
-}
+const LINKS = SECTIONS.filter((section) => section.nav);
 
-export function Header({ sections, base = '' }: HeaderProps) {
+export function Header() {
   const { isMenuOpen, toggleMenu, closeMenu } = useMenu();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const links = sections.filter((section) => section.nav);
-  const hasMenu = links.length > 1;
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !isMenuOpen) return;
@@ -30,26 +24,24 @@ export function Header({ sections, base = '' }: HeaderProps) {
 
   return (
     <header
-      className={clsx('site-header', { 'has-menu': hasMenu, 'is-open': isMenuOpen })}
+      className={clsx('site-header', { 'is-open': isMenuOpen })}
       onKeyDown={handleKeyDown}
       onClick={handleClick}
     >
-      <Logo base={base} />
-      {hasMenu && (
-        <button
-          ref={buttonRef}
-          className="menu-btn"
-          type="button"
-          aria-controls="site-nav"
-          aria-expanded={isMenuOpen}
-          onClick={toggleMenu}
-        >
-          {isMenuOpen ? 'Закрити' : 'Меню'}
-        </button>
-      )}
+      <Logo />
+      <button
+        ref={buttonRef}
+        className="menu-btn"
+        type="button"
+        aria-controls="site-nav"
+        aria-expanded={isMenuOpen}
+        onClick={toggleMenu}
+      >
+        {isMenuOpen ? 'Закрити' : 'Меню'}
+      </button>
       <nav id="site-nav" aria-label="Головне меню" onClick={closeMenu}>
-        {links.map(({ id, nav }) => (
-          <a key={id} href={`${base}#${id}`}>
+        {LINKS.map(({ id, nav }) => (
+          <a key={id} href={`#${id}`}>
             {nav}
           </a>
         ))}

@@ -1,0 +1,196 @@
+@use '@/styles/mixins' as *;
+
+/* The handle of the slider is the sun. Browsers accept its rules only one by one */
+@mixin sun-handle {
+  &::-webkit-slider-thumb {
+    @content;
+  }
+  &::-moz-range-thumb {
+    @content;
+  }
+}
+@mixin sun-path {
+  &::-webkit-slider-runnable-track {
+    @content;
+  }
+  &::-moz-range-track {
+    @content;
+  }
+}
+
+#panels {
+  .panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+  .lead {
+    margin: 0;
+  }
+  .panels__slot {
+    position: relative;
+  }
+  /* Both tags lean away from the roof, so they do not cover the slope they name. --pin is the leader's place on the tag */
+  .tag {
+    /* The point stands a little below the anchor, inside the cell */
+    margin-top: 1em;
+    translate: calc(var(--pin) * -1) calc(-100% - var(--lead));
+
+    &::before {
+      left: calc(var(--pin) - 1px);
+    }
+    &::after {
+      left: calc(var(--pin) - 4.5px);
+    }
+  }
+  [data-tag='north'] {
+    --pin: 86%;
+  }
+  [data-tag='south'] {
+    --pin: 14%;
+  }
+
+  /* The sun of the day: slider, hours and the light of both slopes share one axis */
+  .panels__day {
+    --knob: 40px;
+    --at: 0.25;
+    max-width: 34em;
+
+    label {
+      display: block;
+      font-weight: 700;
+    }
+  }
+  .panels__axis {
+    position: relative;
+  }
+  input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: grab;
+    touch-action: pan-y;
+
+    &:active {
+      cursor: grabbing;
+    }
+    @include sun-path {
+      height: 2px;
+      background: var(--text);
+    }
+    @include sun-handle {
+      appearance: none;
+      box-sizing: border-box;
+      width: var(--knob);
+      height: var(--knob);
+      border: 3px solid var(--text);
+      border-radius: 50%;
+      background: var(--sun);
+      transition: background-color 0.2s;
+    }
+    /* Only here the sun has to be centred on its path by hand */
+    &::-webkit-slider-thumb {
+      margin-top: calc(1px - var(--knob) / 2);
+    }
+    &:hover::-webkit-slider-thumb {
+      background: var(--sun-light);
+    }
+    /* The focus ring goes around the sun: around the whole slider it would cross the hours */
+    &:focus-visible {
+      outline: none;
+
+      @include sun-handle {
+        @include focus-ring;
+      }
+    }
+  }
+  .panels__hours,
+  .panels__strips {
+    margin-inline: calc(var(--knob) / 2);
+  }
+  .panels__hours {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-s);
+    font-variant-numeric: tabular-nums;
+
+    span {
+      width: 0;
+      display: flex;
+      justify-content: center;
+    }
+  }
+  .panels__strips {
+    position: relative;
+    margin-top: var(--s3);
+
+    p {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 var(--s4);
+      margin: 0 0 4px;
+      font-size: var(--fs-s);
+    }
+    i {
+      display: block;
+      height: 16px;
+      margin-bottom: var(--s3);
+      position: relative;
+
+      /* Where the sun is now, on both strips */
+      &::after {
+        @include mark;
+        top: -3px;
+        bottom: -3px;
+        left: calc(var(--at) * 100% - 2px);
+        width: 4px;
+        background: var(--text);
+        box-shadow: 0 0 0 1.5px #fff;
+      }
+    }
+  }
+
+  /* The text column is exactly as wide as the two lines of the heading; the house takes everything else and a part of the margin */
+  @media (min-width: 900px) {
+    .panels {
+      grid-template-columns: minmax(0, calc(var(--fs-h2) * 9)) minmax(0, 1fr);
+      gap: var(--s5) var(--s4);
+    }
+    .panels__text {
+      align-self: end;
+    }
+    .panels__day {
+      align-self: start;
+    }
+    .panels__slot {
+      grid-area: 1 / 2 / 3 / 3;
+      height: min(80svh, 760px);
+      align-self: center;
+      margin-right: calc(var(--page) * -0.6);
+    }
+  }
+  /* A slot of the island's own proportions keeps the heading on screen when the house is centred */
+  @media (max-width: 899px) {
+    .panels {
+      gap: var(--s2);
+    }
+    .panels__slot {
+      min-height: 0;
+      height: 86vw;
+    }
+  }
+  @media (min-width: 500px) and (max-width: 899px) {
+    .panels__slot {
+      height: 96vw;
+    }
+  }
+  @include sideways(899px) {
+    .panels__slot {
+      height: 96svh;
+    }
+  }
+}

@@ -1,7 +1,6 @@
-/** `base`: the page of the sections, for links from other pages. */
-export function Logo({ base = '' }: { base?: string }) {
+export function Logo() {
   return (
-    <a className="logo" href={`${base}#hero`}>
+    <a className="logo" href="#hero">
       Дах
     </a>
   );
