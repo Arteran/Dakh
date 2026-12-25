@@ -20,6 +20,20 @@ interface Mounted {
   rect: DOMRect; slotRect: DOMRect; x: number; y: number; scale: number;
 }
 
+/** The part of the way over which the house comes off its slot, and later settles into the next one. */
+const EASE = 0.12;
+/**
+ * Height of the house on its way, in screens. It leaves the slot at the speed of the page, slows down, drifts evenly
+ * and picks up the speed of the page again. Blending the two slots instead would throw it up, down and up again.
+ * u: 0..1, the way passed; shift: how much lower the next slot is.
+ */
+function drift(u: number, shift: number) {
+  const speed = (shift + EASE) / (1 - EASE), bend = (speed + 1) / (2 * EASE), left = 1 - u;
+  if (u < EASE) return bend * u * u - u;
+  if (left < EASE) return shift + left - bend * left * left;
+  return bend * EASE * EASE - EASE + speed * (u - EASE);
+}
+
 /** Null when the browser cannot draw in 3D. The page still has to work: the text and the form do not need the house. */
 function createRenderer(canvas: HTMLCanvasElement) {
   try {
@@ -119,15 +133,17 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, store:
     if (!renderer || !mounted.length || !document.documentElement.clientWidth || !innerHeight) return;
     resize(renderer); measure();
 
-    // The two sections around the middle of the screen, and how far the house has flown from one to the other
-    let i = 0; while (i < mounted.length - 2 && mounted[i + 1].y < H / 2) i++;
+    // The house flies while the border of two sections crosses the screen, and stays in its slot the rest of the time
+    let i = 0; while (i < mounted.length - 2 && mounted[i + 1].rect.top <= 0) i++;
     const j = Math.min(i + 1, mounted.length - 1), a = mounted[i], b = mounted[j];
-    const t = i === j ? 0 : smooth((clamp01((H / 2 - a.y) / (b.y - a.y)) - 0.15) / 0.7);
+    const way = i === j ? 0 : 1 - clamp01(b.rect.top / H), t = smooth((way - 0.04) / 0.84);
     for (const k of SCENE_KEYS) v[k] = lerp(a.ctx.scene[k], b.ctx.scene[k], t);
     for (const k of POSE_KEYS) v[k] = lerp(a.section.pose[k], b.section.pose[k], t);
 
     settle(dt);
-    const y = lerp(a.y, b.y, t), scale = lerp(a.scale, b.scale, t) * v.zoom;
+    // Where the slots stand when the house leaves one and reaches the other
+    const from = a.y + way * H, to = b.y - (1 - way) * H;
+    const y = way === 0 ? a.y : way === 1 ? b.y : from + H * drift(way, (to - from) / H), scale = lerp(a.scale, b.scale, t) * v.zoom;
     aim(lerp(a.x, b.x, t), y, scale);
 
     light.set(v.hour);
