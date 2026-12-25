@@ -7,6 +7,8 @@ import { PANEL_GRID } from './plan';
 const { cols: COLS, rows: ROWS, dx: DX, dz: DZ, w: W, d: D, top: TOP } = PANEL_GRID, COUNT = COLS * ROWS;
 /** Height of a laid panel above the slope. */
 const REST = 0.074;
+/** Joining and leaving: panels per second along the rows, and the seconds one panel takes. */
+const JOIN = { rate: 13, time: 0.6 }, LEAVE = { rate: 20, time: 0.45 };
 
 /** Panels on rails, in the frame of the south slope. The returned function moves them and tells whether anything has changed. */
 export function createPanels(lid: Group) {
@@ -29,10 +31,13 @@ export function createPanels(lid: Group) {
   return (progress: number, count: number, dt: number): boolean => {
     if (wave < 0) { wave = shown = count; for (let i = 0; i < COUNT; i++) present[i] = i < count ? 1 : 0; }
     // A changed count travels along the rows: panels join or leave one after another
-    wave = wave < count ? Math.min(count, wave + dt * 13) : Math.max(count, wave - dt * 13);
-    shown = approach(shown, count, 6, dt); if (Math.abs(shown - count) < 0.01) shown = count;
+    wave = wave < count ? Math.min(count, wave + dt * JOIN.rate) : Math.max(count, wave - dt * LEAVE.rate);
+    // Until the last leaving panel is gone, the scroll still counts it: otherwise it would pull some panels off faster than others
+    let staying = count; for (let i = count; i < COUNT; i++) if (present[i] > 0) staying = i + 1;
+    if (shown < staying || staying === count) shown = approach(shown, staying, 6, dt);
+    if (Math.abs(shown - staying) < 0.01) shown = staying;
     let sum = progress * 1000 + shown;
-    for (let i = 0; i < COUNT; i++) { present[i] = clamp01(present[i] + (i < wave - 0.001 ? dt : -dt) / 0.6); sum += present[i] * (i + 1) * 7; }
+    for (let i = 0; i < COUNT; i++) { present[i] = clamp01(present[i] + (i < wave - 0.001 ? dt / JOIN.time : -dt / LEAVE.time)); sum += present[i] * (i + 1) * 7; }
     if (sum === stamp) return false;
     stamp = sum;
 
