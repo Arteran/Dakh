@@ -9,6 +9,7 @@ import {
   PlaneGeometry,
 } from 'three';
 import { clamp01, lerp, ramp } from '@/lib/math';
+import type { PanelCount } from '@/types/choices';
 import type { HouseModel } from '@/types/scene';
 import { PANEL_GRID as CELL } from '@/scene/model/plan';
 import { CELLS, DAY, STEPS, measureLight, type SlopeLight } from './sunMap';
@@ -49,8 +50,11 @@ export interface RoofMap {
   /** Points for the names of the slopes. */
   southAt: Object3D;
   northAt: Object3D;
-  /** hour colours the cells, weight 0..1 lays them out from the west to the east. */
-  draw(hour: number, weight: number, still: boolean): void;
+  /**
+   * hour colours the cells, weight 0..1 lays them out from the west to the east.
+   * The south slope shows only the places of the chosen panels, the same ones that are outlined at dawn.
+   */
+  draw(hour: number, weight: number, count: PanelCount, still: boolean): void;
 }
 
 /** Light map on both slopes: one tinted cell for each place where a panel could lie. */
@@ -97,13 +101,14 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
   const m = new Matrix4(),
     color = new Color();
   let lastHour = -1,
-    lastWeight = -1;
+    lastWeight = -1,
+    lastCount = 0;
   const map: RoofMap = {
     south: slopes[0].light,
     north: slopes[1].light,
     southAt: at(slopes[0].group, 2.5 * CELL.dx, CELL.top),
     northAt: at(slopes[1].group, 2.5 * CELL.dx, CELL.top + 1.5 * CELL.dz),
-    draw(hour, weight, still) {
+    draw(hour, weight, count, still) {
       if (hour !== lastHour) {
         lastHour = hour;
         const s = Math.min(STEPS - 1, Math.max(0, (hour - DAY.from) / DAY.step)),
@@ -120,15 +125,19 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
         });
       }
       const shown = still ? (weight > 0.1 ? 1 : 0) : weight;
-      if (shown === lastWeight) return;
+      if (shown === lastWeight && count === lastCount) return;
       lastWeight = shown;
+      lastCount = count;
       meshes.forEach((mesh, k) => {
         for (let i = 0; i < CELLS; i++) {
           const col = i % CELL.cols,
             row = (i / CELL.cols) | 0,
             order = (k ? CELL.cols - 1 - col : col) + row;
           // The whole map is out before the first panel touches the roof
-          const size = Math.max(1e-4, ramp(shown, 0.015 * order, 0.015 * order + 0.08));
+          const isUsed = k === 1 || i < count;
+          const size = isUsed
+            ? Math.max(1e-4, ramp(shown, 0.015 * order, 0.015 * order + 0.08))
+            : 1e-4;
           m.makeScale(size, 1, size).setPosition(
             (col - (CELL.cols - 1) / 2) * CELL.dx,
             HEIGHT,
@@ -141,6 +150,6 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
     },
   };
   // The cells need their colours from the start: a mesh that gets them later has its material compiled again, in the middle of the scroll
-  map.draw(DAY.from, 0, false);
+  map.draw(DAY.from, 0, 12, false);
   return map;
 }

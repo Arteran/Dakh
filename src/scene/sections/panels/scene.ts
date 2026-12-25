@@ -54,7 +54,7 @@ export function createPanelsScene(
     chooseHour(hour) {
       chosen = hour;
     },
-    frame({ weight, state, dt, reducedMotion, slotRect }) {
+    frame({ weight, state, choices, dt, reducedMotion, slotRect }) {
       if (weight === 0 && chosen !== usualHour) {
         chosen = sun = usualHour;
         onLeave();
@@ -67,7 +67,7 @@ export function createPanelsScene(
       scene.hour = lerp(usualHour, sun, smooth(weight * 1.1));
 
       if (weight === 0) return;
-      map.draw(sun, weight, reducedMotion);
+      map.draw(sun, weight, choices.panelCount, reducedMotion);
       const time = formatHour(state.hour);
       if (time !== shownTime) {
         shownTime = time;
