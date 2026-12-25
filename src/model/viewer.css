@@ -5,7 +5,7 @@ body { overflow: hidden; background: linear-gradient(var(--top, #d8ecf6), var(--
 #viewer > .drag { grid-area: 1 / 1; z-index: 1; cursor: grab; touch-action: none; }
 #viewer > .slot { grid-area: 1 / 1; margin: 24px; }
 #viewer > .drag:active { cursor: grabbing; }
-.stats { position: absolute; left: 24px; top: 14px; margin: 0; font-size: 14px; opacity: 0.8; font-variant-numeric: tabular-nums; pointer-events: none; }
+.readout { position: absolute; left: 24px; top: 14px; margin: 0; font-size: 14px; opacity: 0.8; font-variant-numeric: tabular-nums; pointer-events: none; }
 .controls { grid-area: 1 / 2; align-self: center; max-height: calc(100% - 32px); overflow: auto; margin-right: 16px; padding: 22px 22px 24px; background: #fff; color: var(--ink); border-radius: 14px; font-size: 15px; }
 .controls h1 { margin: 0 0 14px; font-size: 24px; letter-spacing: -0.02em; }
 .controls h2 { margin: 18px 0 8px; font-size: 15px; font-weight: 600; letter-spacing: 0; }
@@ -21,5 +21,5 @@ body { overflow: hidden; background: linear-gradient(var(--top, #d8ecf6), var(--
   #viewer { grid-template: minmax(0, 52fr) minmax(0, 48fr) / minmax(0, 1fr); }
   #viewer > .slot { margin: 8px; }
   .controls { grid-area: 2 / 1; align-self: stretch; margin: 0; max-height: none; border-radius: 18px 18px 0 0; padding: 18px 18px 24px; }
-  .stats { left: 12px; top: 8px; }
+  .readout { left: 12px; top: 8px; }
 }

@@ -13,7 +13,9 @@
   position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size);
   background: radial-gradient(closest-side, var(--hue) 41.5%, color-mix(in oklab, color-mix(in oklab, var(--sky-sunset) var(--red, 0%), var(--sun-light)) 70%, transparent) 41.9%, transparent);
   will-change: transform;
+  opacity: 0; /* until the model is ready and the sun has its place */
 }
+@media (prefers-reduced-motion: reduce) { .hero__veil { opacity: 0; } }
 
 #hero > h1 { z-index: 0; margin: 0; padding-inline: var(--px); font-size: clamp(52px, min(17.6vw, 9.6svh), 150px); line-height: .92; letter-spacing: -.045em; text-wrap: nowrap; }
 #hero > h1 span { display: block; }

@@ -15,8 +15,7 @@
 .btn.is-hover { background-position: 0 0; color: var(--ink); }
 @media (hover: hover) { .btn:hover { background-position: 0 0; color: var(--ink); } }
 .btn:active, .btn.is-active { translate: 0 3px; background-position: 0 0; color: var(--ink); }
-.btn--quiet { --btn: transparent; --btn-text: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
-.btn--quiet { --btn-hover: var(--sun); }
+.btn--quiet { --btn: transparent; --btn-text: var(--text); --btn-hover: var(--sun); box-shadow: inset 0 0 0 2px var(--text); }
 .btn:disabled, .btn[aria-disabled='true'] { background: var(--off); color: var(--off-text); box-shadow: none; translate: none; cursor: not-allowed; }
 .btn.is-focus, .choice.is-focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 

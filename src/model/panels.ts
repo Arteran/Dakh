@@ -2,12 +2,13 @@ import { DynamicDrawUsage, Euler, type Group, InstancedMesh, Matrix4, Quaternion
 import { approach, clamp01, smooth } from '../core/math';
 import { Batch, block, box, place } from './geo';
 import { material, solarGlass } from './materials';
+import { PANEL_GRID } from './plan';
 
-const COLS = 6, ROWS = 3, COUNT = COLS * ROWS, DX = 0.372, DZ = 0.402, W = 0.358, D = 0.388;
-/** Distance from the ridge to the middle of the first row, height above the slope. */
-const TOP = 0.27, REST = 0.074;
+const { cols: COLS, rows: ROWS, dx: DX, dz: DZ, w: W, d: D, top: TOP } = PANEL_GRID, COUNT = COLS * ROWS;
+/** Height of a laid panel above the slope. */
+const REST = 0.074;
 
-/** 6 x 3 panels on rails. Everything lives in the frame of the south slope. */
+/** Panels on rails, in the frame of the south slope. The returned function moves them and tells whether anything has changed. */
 export function createPanels(lid: Group) {
   const metal = material({ roughness: 0.42 }), frame = new Batch(), t = 0.014;
   [-1, 1].forEach((s) => { frame.add(block(W, 0.026, t, 0.004), '#c6ccd1', place([0, 0, s * (D / 2 - t / 2)])); frame.add(block(t, 0.026, D, 0.004), '#c6ccd1', place([s * (W / 2 - t / 2), 0, 0])); });
@@ -25,14 +26,15 @@ export function createPanels(lid: Group) {
   const present = new Float32Array(COUNT);
   let wave = -1, shown = 0, stamp = -1;
 
-  return (progress: number, count: number, dt: number) => {
+  return (progress: number, count: number, dt: number): boolean => {
     if (wave < 0) { wave = shown = count; for (let i = 0; i < COUNT; i++) present[i] = i < count ? 1 : 0; }
     // A changed count travels along the rows: panels join or leave one after another
     wave = wave < count ? Math.min(count, wave + dt * 13) : Math.max(count, wave - dt * 13);
     shown = approach(shown, count, 6, dt); if (Math.abs(shown - count) < 0.01) shown = count;
     let sum = progress * 1000 + shown;
     for (let i = 0; i < COUNT; i++) { present[i] = clamp01(present[i] + (i < wave - 0.001 ? dt : -dt) / 0.6); sum += present[i] * (i + 1) * 7; }
-    if (sum === stamp) return; stamp = sum;
+    if (sum === stamp) return false;
+    stamp = sum;
 
     // Three panels are in the air at any time; at progress 1 the last chosen panel has settled
     const span = 3, head = clamp01(progress) * (shown - 1 + span);
@@ -40,7 +42,7 @@ export function createPanels(lid: Group) {
       const col = i % COLS, row = (i / COLS) | 0, k = Math.min(clamp01((head - i) / span), present[i]);
       const fall = clamp01(k / 0.7), after = clamp01((k - 0.7) / 0.3);
       const height = 0.95 * (1 - fall * fall) + 0.045 * Math.sin(Math.PI * after) * (1 - after), grow = smooth(k / 0.22), tilt = (1 - fall) * 0.55;
-      p.set((col - 2.5) * DX, REST + height, TOP + row * DZ - (1 - fall) * 0.1);
+      p.set((col - (COLS - 1) / 2) * DX, REST + height, TOP + row * DZ - (1 - fall) * 0.1);
       q.setFromEuler(e.set(-tilt, tilt * (i % 2 ? 0.35 : -0.35), tilt * 0.3)); s.setScalar(Math.max(grow, 1e-4));
       m.compose(p, q, s); frames.setMatrixAt(i, m); cells.setMatrixAt(i, m);
     }
@@ -51,5 +53,6 @@ export function createPanels(lid: Group) {
       for (let j = 0; j < 2; j++) { p.set(-COLS / 2 * DX - 0.01, 0.05, TOP + r * DZ + (j ? 0.11 : -0.11)); s.set(Math.max(1e-4, smooth(reach) * (COLS * DX + 0.02)), reach > 0 ? 1 : 1e-4, 1); m.compose(p, q, s); rails.setMatrixAt(r * 2 + j, m); }
     }
     frames.instanceMatrix.needsUpdate = cells.instanceMatrix.needsUpdate = rails.instanceMatrix.needsUpdate = true;
+    return true;
   };
 }

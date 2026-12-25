@@ -1,14 +1,15 @@
 import { Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Object3D, PlaneGeometry } from 'three';
-import { lerp, ramp } from '../../core/math';
+import { clamp01, lerp, ramp } from '../../core/math';
 import type { HouseModel } from '../../core/types';
-import { CELL, CELLS, COLS, DAY, STEPS, measureLight, type SlopeLight } from './sunmap';
+import { PANEL_GRID as CELL } from '../../model/plan';
+import { CELLS, DAY, STEPS, measureLight, type SlopeLight } from './sunmap';
 
 /** Colours of the map: [direct sun, colour]. Shade is the blue of the evening sky, full light is the sun of the design system. */
 const SCALE: [number, Color][] = [[0, new Color('#1f2d62')], [0.08, new Color('#6c79ae')], [0.3, new Color('#a9b0cf')], [0.6, new Color('#ffd76a')], [1, new Color('#ffc42e')]];
 export function lightColor(light: number, out: Color): Color {
   let i = 1; while (i < SCALE.length - 1 && SCALE[i][0] < light) i++;
   const [a, from] = SCALE[i - 1], [b, to] = SCALE[i];
-  return out.lerpColors(from, to, Math.min(1, Math.max(0, (light - a) / (b - a))));
+  return out.lerpColors(from, to, clamp01((light - a) / (b - a)));
 }
 
 /** Just above the tiles and below the panels, so a panel lands on its cell. */
@@ -24,7 +25,7 @@ export interface RoofMap {
 
 /** Light map on both slopes: one tinted cell for each place where a panel could lie. */
 export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
-  const lid = house.anchors.roof.parent!;
+  const lid = house.southSlope;
   house.root.updateMatrixWorld(true);
   // The north slope mirrors the south one: the same frame turned around the vertical line through the ridge
   const southFrame = lid.matrixWorld.clone(), ridge = new Matrix4().copyPosition(southFrame);
@@ -63,10 +64,10 @@ export function createRoofMap(house: HouseModel, extras: Group): RoofMap {
       lastWeight = shown;
       meshes.forEach((mesh, k) => {
         for (let i = 0; i < CELLS; i++) {
-          const col = i % COLS, row = (i / COLS) | 0, order = (k ? COLS - 1 - col : col) + row;
+          const col = i % CELL.cols, row = (i / CELL.cols) | 0, order = (k ? CELL.cols - 1 - col : col) + row;
           // The whole map is out before the first panel touches the roof
           const size = Math.max(1e-4, ramp(shown, 0.015 * order, 0.015 * order + 0.08));
-          m.makeScale(size, 1, size).setPosition((col - (COLS - 1) / 2) * CELL.dx, HEIGHT, CELL.top + row * CELL.dz);
+          m.makeScale(size, 1, size).setPosition((col - (CELL.cols - 1) / 2) * CELL.dx, HEIGHT, CELL.top + row * CELL.dz);
           mesh.setMatrixAt(i, m);
         }
         mesh.instanceMatrix.needsUpdate = true;

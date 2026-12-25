@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Group, LineSegments, PerspectiveCamera, Points, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { BufferAttribute, BufferGeometry, Group, LineSegments, Points, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { approach, clamp01 } from '../../core/math';
 import type { PanelCount } from '../../core/types';
 
@@ -9,7 +9,7 @@ const TRAVEL = 2.4, JOIN = 1.3;
 type XY = [number, number];
 interface Figure { stars: XY[]; lines: [XY, XY][] }
 
-/** The house with a chimney, like the one in the clock. x is -1..1, y goes up from the ground to 1.4. One star per panel. */
+/** A house with a chimney. x is -1..1, y goes up from the ground to 1.4. One star per panel. */
 function figure(count: PanelCount): Figure {
   const groundL: XY = [-0.74, 0], groundR: XY = [0.74, 0], eaveL: XY = [-1, 0.56], eaveR: XY = [1, 0.56], ridge: XY = [0, 1.24];
   const slope = (x: number): XY => [x, 1.24 - Math.abs(x) * 0.68];
@@ -101,7 +101,7 @@ export function createStars(parent: Group) {
 
   stars.frustumCulled = lines.frustumCulled = false; lines.visible = false;
   // Turning the house turns the sky with it: a full circle brings every star back
-  stars.onBeforeRender = (_renderer, _scene, camera) => { const e = (camera as PerspectiveCamera).matrixWorld.elements; turn.value = Math.atan2(e[8], e[10]) / (Math.PI * 2); };
+  stars.onBeforeRender = (_renderer, _scene, camera) => { const e = camera.matrixWorld.elements; turn.value = Math.atan2(e[8], e[10]) / (Math.PI * 2); };
   parent.add(lines, stars);
 
   let gathered = false, played = 0;

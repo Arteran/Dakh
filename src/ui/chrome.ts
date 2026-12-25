@@ -1,9 +1,8 @@
 import type { Section } from '../core/types';
-import { createClock } from './clock';
 
 const LOGO = '<a class="logo" href="#hero">Дах</a>';
 
-/** Header, footer and the clock around the sections. */
+/** Header and footer around the sections. */
 export function createChrome(sections: Pick<Section, 'id' | 'nav'>[]) {
   const links = sections.filter((s) => s.nav);
   const header = document.createElement('header');
@@ -15,8 +14,7 @@ export function createChrome(sections: Pick<Section, 'id' | 'nav'>[]) {
   footer.className = 'site-footer';
   footer.innerHTML = `<div>${LOGO}<span>Сонячні станції для приватних будинків</span><span>[ТЕЛЕФОН]</span><span>[МІСТО]</span><a href="#hero">Почати день спочатку</a></div>`;
 
-  const clock = createClock();
-  return { header, footer, clock: clock.el, setHour: clock.setHour };
+  return { header, footer };
 }
 
 /** Phones get a button that opens the links; wide screens always show them. */

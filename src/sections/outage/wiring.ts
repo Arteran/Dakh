@@ -31,7 +31,7 @@ export function createWiring(parent: Group) {
   const lay = (points: P[], from: number) => {
     const path = new CurvePath<Vector3>();
     for (let i = 1; i < points.length; i++) path.add(new LineCurve3(new Vector3(...points[i - 1]), new Vector3(...points[i])));
-    const length = path.getLength(), g = new TubeGeometry(path as never, Math.ceil(length * 90), RADIUS, 6), uv = g.attributes.uv;
+    const length = path.getLength(), g = new TubeGeometry(path, Math.ceil(length * 90), RADIUS, 6), uv = g.attributes.uv;
     const along = new Float32Array(uv.count);
     for (let i = 0; i < uv.count; i++) along[i] = from + uv.getX(i) * length;
     g.setAttribute('along', new BufferAttribute(along, 1));
@@ -39,5 +39,5 @@ export function createWiring(parent: Group) {
     return from + length;
   };
   const trunk = lay(TRUNK, 0), fridge = lay(BRANCHES.fridge, trunk), lamp = lay(BRANCHES.lamp, trunk), router = lay(BRANCHES.router, trunk + 0.24);
-  return { uniforms: material.uniforms, arrival: { fridge, router, lamp } as Record<Device, number>, length: Math.max(fridge, lamp, router) };
+  return { uniforms: material.uniforms, arrival: { fridge, router, lamp } };
 }

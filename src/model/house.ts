@@ -5,14 +5,12 @@ import type { AnchorName, HouseModel } from '../core/types';
 import { Batch } from './geo';
 import { createHome } from './home';
 import { batteryCharge, createInterior } from './interior';
-import { createGrass, garden, land, SITE } from './island';
+import { createGrass, garden, land } from './island';
 import { material, world } from './materials';
 import { createNeighbors } from './neighbors';
 import { createPanels } from './panels';
-import { DOOR, HOUSE as H, HX, LIFT, SLOPE, TREES } from './plan';
+import { HOUSE as H, HX, LIFT, SLOPE } from './plan';
 import { createPlants, flowers } from './plants';
-
-export { batteryCharge } from './interior';
 
 /** The whole diorama. Static parts are merged, so it costs a few dozen draw calls. */
 export function createHouse(): HouseModel {
@@ -25,20 +23,20 @@ export function createHouse(): HouseModel {
   const anchor = (parent: Object3D, x: number, y: number, z: number) => { const o = new Object3D(); o.position.set(x, y, z); parent.add(o); return o; };
   const inside = (k: keyof typeof interior.at) => { const [x, y, z] = interior.at[k]; return anchor(interior.root, x, y, z); };
   const anchors: Record<AnchorName, Object3D> = {
-    roof: anchor(home.lid, 0, 0.1, 0.67), ridge: anchor(root, HX, H.ridgeY + 0.06, H.ridgeZ), chimney: anchor(root, 0.27, 2.24, -0.07),
-    battery: inside('battery'), inverter: inside('inverter'), fridge: inside('fridge'), lamp: inside('lamp'), router: inside('router'),
-    door: anchor(root, DOOR.x, 0.44, H.z1 + 0.02), tree: anchor(root, TREES[0].x, 1.05 * TREES[0].s, TREES[0].z), neighbor: anchor(root, SITE.a.x, 1.54, SITE.a.z),
+    ridge: anchor(root, HX, H.ridgeY + 0.06, H.ridgeZ),
+    battery: inside('battery'), fridge: inside('fridge'), lamp: inside('lamp'), router: inside('router'),
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let hour = -1, open = -1;
 
   return {
-    root, anchors,
+    root, anchors, southSlope: home.lid,
     apply(s, app, dt, time) {
       // Opening: the roof slope lifts first, then the wall slides down. Both run on s.open, so they scrub.
       const lift = smooth(s.open / 0.7), sink = smooth((s.open - 0.12) / 0.88), drop = sink * (H.eave + 0.04);
-      home.lid.rotation.x = SLOPE - lift * LIFT;
       home.wallGroup.position.y = -drop; home.wallGroup.visible = s.open < 0.995;
       const angle = SLOPE - lift * LIFT;
+      home.lid.rotation.x = angle;
       world.uDrop.value = drop; world.uLid.value = lerp(H.eave, H.ridgeY - (H.z1 - H.ridgeZ) * Math.tan(angle) - 0.05, clamp01(lift * 1.2));
 
       const t = calm.matches ? 0 : time;
@@ -47,7 +45,9 @@ export function createHouse(): HouseModel {
       interior.uniforms.uCharge.value = batteryCharge(s.hour); interior.uniforms.uTime.value = t;
       keyDirection(s.hour, world.uSun.value); reflectedSky(s.hour, world.uSkyTop.value, world.uSkyLow.value, world.uSunColor.value);
       neighbors.light(s.neighbors, app.gridPower, dt);
-      lay(s.panels, app.panelCount, dt);
+      const laid = lay(s.panels, app.panelCount, dt), turned = s.hour !== hour || s.open !== open;
+      hour = s.hour; open = s.open;
+      return laid || turned;
     },
   };
 }

@@ -1,7 +1,21 @@
-/* Layout of styleguide.html only. The components themselves come from components.css and chrome.css */
+/* Layout of styleguide.html only. The components themselves come from components.css and chrome.css; only the clock lives here */
 .sg { background: #fff; }
 .sg h2, .sg h3 { margin-bottom: var(--s3); }
 .sg code { font: 500 var(--fs-s) var(--font); font-variant-numeric: tabular-nums; }
+
+/* Clock: a small house under the sky of the current hour. Digits are its window */
+:root { --clock-w: 132px; }
+.clock { width: var(--clock-w); pointer-events: none; }
+.clock svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.clock__path { fill: none; stroke: #fff; stroke-width: 1.2; stroke-dasharray: 1.2 4.6; opacity: .75; }
+.clock__sun { fill: var(--sun); }
+.clock__moon { fill: #f5efd8; }
+.clock__stars { fill: #fff; opacity: 0; transition: opacity .6s; }
+.clock__house { fill: var(--ink); transition: fill .4s; }
+.clock text { font: 800 27px var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-anchor: middle; fill: #fff; transition: fill .4s; }
+.clock[data-night] .clock__stars { opacity: .85; }
+.clock[data-night] .clock__house { fill: var(--sky-night); }
+.clock[data-night] text { fill: var(--sun); }
 
 .sg-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); min-height: min(100svh, 860px); overflow: hidden; }
 /* The slider passes through dusk, where only the strongest text colours stay readable */
@@ -11,7 +25,7 @@
 .sg-hero h1 { font-size: clamp(42px, 5.6vw, 88px); }
 .sg-hero__lead { margin: 0; max-width: 20em; font-size: 24px; line-height: 1.35; text-wrap: pretty; }
 .sg-hero__clock { align-self: end; }
-.sg-hero .clock { position: static; width: 100%; opacity: 1; }
+.sg-hero .clock { width: 100%; }
 .sg-hero .clock__sky { display: none; }
 .sg-hero .clock text { font-size: 25px; }
 
@@ -31,7 +45,7 @@
 .sg-sky { display: grid; grid-template-columns: repeat(5, 1fr); }
 .sg-sky > div { position: relative; min-height: 460px; padding: 28px 24px 130px; }
 .sg-sky p { margin: 0 0 var(--s3); line-height: 1.4; }
-.sg-sky .clock { position: absolute; left: 0; right: auto; top: auto; bottom: 0; }
+.sg-sky .clock { position: absolute; left: 0; bottom: 0; }
 .sg-colors { display: grid; grid-template-columns: 2fr 1.4fr 1fr; }
 .sg-colors > div { display: grid; gap: 2px; align-content: start; min-height: 150px; padding: 24px; }
 .sg-colors b { font-size: var(--fs-l); }
@@ -63,12 +77,10 @@
 
 .sg .site-footer { position: relative; }
 
+@media (max-width: 700px) { :root { --clock-w: 88px; } }
 @media (max-width: 900px) {
   .sg-hero, .sg-head, .sg-pair { grid-template-columns: minmax(0, 1fr); }
-  /* The slider passes through dusk, where only the strongest text colours stay readable */
-.sg-hero[data-theme='day'] { --text: var(--sky-night); --btn-text: var(--sky-night); }
-.sg-hero[data-theme='night'] { --text: #fff; --btn-text: #fff; }
-.sg-hero__text { padding: 96px var(--page) var(--s5); }
+  .sg-hero__text { padding: 96px var(--page) var(--s5); }
   .sg-day { margin-top: var(--s5); }
   .sg-head { padding: 72px var(--page) var(--s5); }
   .sg-sky, .sg-colors, .sg-type { grid-template-columns: minmax(0, 1fr); }

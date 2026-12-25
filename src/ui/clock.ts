@@ -1,4 +1,6 @@
-const SUNRISE = 6, SUNSET = 19.2;
+import { SUNRISE, SUNSET } from '../core/daylight';
+import { clamp01 } from '../core/math';
+import { formatHour } from '../core/time';
 
 /** Sky behind the little house: [hour, r, g, b]. Stronger than the page sky, so the clock reads on top of it. */
 const SKY = [
@@ -8,15 +10,11 @@ const SKY = [
 
 export function clockSky(hour: number): string {
   let i = 1; while (i < SKY.length - 1 && SKY[i][0] < hour) i++;
-  const a = SKY[i - 1], b = SKY[i], t = Math.min(1, Math.max(0, (hour - a[0]) / (b[0] - a[0])));
+  const a = SKY[i - 1], b = SKY[i], t = clamp01((hour - a[0]) / (b[0] - a[0]));
   return `rgb(${[1, 2, 3].map((k) => Math.round(a[k] + (b[k] - a[k]) * t)).join(' ')})`;
 }
 
-export function formatTime(minutes: number): string {
-  return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-}
-
-/** The recurring device of the site: the sun (or the moon) crosses the sky over a small roof, the time is its window. */
+/** Only for the style guide: the site itself does not show it. The sun (or the moon) crosses the sky over a small roof, the time is its window. */
 export function createClock() {
   const el = document.createElement('div');
   el.className = 'clock'; el.setAttribute('aria-hidden', 'true');
@@ -49,7 +47,7 @@ export function createClock() {
     const five = Math.round(now / 5);
     if (five === step) return;
     step = five;
-    text.textContent = formatTime(five * 5);
+    text.textContent = formatHour(five / 12);
     sky.setAttribute('fill', clockSky(h));
   }
   return { el, setHour };

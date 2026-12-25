@@ -1,10 +1,12 @@
 import '../styles/index.css';
 import './viewer.css';
 import { Color, type Mesh, type WebGLRenderer } from 'three';
-import { clamp01, lerp } from '../core/math';
+import { clamp01, lerp, smooth } from '../core/math';
+import { PACKAGES } from '../core/packages';
 import { createStage } from '../core/stage';
 import { createStore } from '../core/store';
-import type { AppState, PanelCount, Pose, SceneState, Section } from '../core/types';
+import { formatHour } from '../core/time';
+import type { AppState, PanelCount, Pose, SceneState } from '../core/types';
 import { sections } from '../sections';
 import { createHouse } from './house';
 
@@ -12,14 +14,13 @@ type State = SceneState & Pose & AppState;
 type SceneKey = 'hour' | 'panels' | 'open' | 'home' | 'neighbors';
 
 const first = sections[0];
-const scene: SceneState = { ...first.scene }, pose: Pose = { ...first.pose };
+const pose: Pose = { ...first.pose };
 const store = createStore({ panelCount: 12, gridPower: 1 }), house = createHouse();
 const stage = createStage(document.querySelector<HTMLCanvasElement>('#scene')!, house, store);
 
-const clock = (h: number) => { const m = Math.round((h * 60) / 5) * 5; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 const SLIDERS: { key: SceneKey; label: string; min: number; max: number; show: (v: number) => string }[] = [
-  { key: 'hour', label: 'Година', min: 6, max: 24, show: clock }, { key: 'panels', label: 'Укладання панелей', min: 0, max: 1, show: percent },
+  { key: 'hour', label: 'Година', min: 6, max: 24, show: formatHour }, { key: 'panels', label: 'Укладання панелей', min: 0, max: 1, show: percent },
   { key: 'open', label: 'Відкрита стіна', min: 0, max: 1, show: percent }, { key: 'home', label: 'Світло вдома', min: 0, max: 1, show: percent }, { key: 'neighbors', label: 'Світло в сусідів', min: 0, max: 1, show: percent },
 ];
 const NAMES: Record<string, string> = { hero: 'Світанок', panels: 'Панелі', packages: 'Пакети', outage: 'Без світла', estimate: 'Ніч' };
@@ -27,16 +28,16 @@ const NAMES: Record<string, string> = { hero: 'Світанок', panels: 'Па�
 const root = document.querySelector<HTMLElement>('#viewer')!;
 root.innerHTML = `
   <div class="slot" data-slot></div><div class="drag"></div>
-  <p class="stats" aria-hidden="true"></p>
+  <p class="readout" aria-hidden="true"></p>
   <aside class="controls" aria-label="Керування моделлю">
     <h1>Модель будинку</h1>
     <h2>Сцени сайту</h2><div class="row">${sections.map((s) => `<button type="button" data-scene="${s.id}">${NAMES[s.id] ?? s.id}</button>`).join('')}</div>
-    <h2>Кількість панелей</h2><div class="row">${[6, 12, 18].map((n) => `<button type="button" data-count="${n}">${n}</button>`).join('')}</div>
+    <h2>Кількість панелей</h2><div class="row">${PACKAGES.map(({ count: n }) => `<button type="button" data-count="${n}">${n}</button>`).join('')}</div>
     <h2>Мережа</h2><div class="row"><button type="button" data-grid></button></div>
     <h2>Налаштування</h2>
     ${SLIDERS.map((s) => `<label>${s.label}<output data-for="${s.key}"></output><input type="range" data-key="${s.key}" min="${s.min}" max="${s.max}" step="0.01"></label>`).join('')}
   </aside>`;
-stage.add({ id: 'hero', scene, pose, html: '' } as Section, root);
+const { scene } = stage.add({ id: 'hero', scene: first.scene, pose, html: '' }, root);
 
 // Page background: the colours of the site's sections at the same hour
 const token = (name: string) => new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
@@ -68,12 +69,13 @@ function set(patch: Partial<State>) {
 
 let tween: { from: SceneState & Pose; to: SceneState & Pose; t: number } | null = null, last = performance.now(), renderer: WebGLRenderer | undefined, frames = 0, since = last;
 house.root.traverse((o) => { const m = o as Mesh; if (m.isMesh && !renderer) m.onBeforeRender = (r) => { renderer = r; }; });
-const stats = root.querySelector('.stats')!;
+const stats = root.querySelector('.readout')!;
 function tick(now: number) {
   requestAnimationFrame(tick);
+  stage.frame(now);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; frames++;
   if (tween) {
-    tween.t = Math.min(1, tween.t + dt / 1.8); const e = tween.t * tween.t * (3 - 2 * tween.t), { from, to } = tween;
+    tween.t = Math.min(1, tween.t + dt / 1.8); const e = smooth(tween.t), { from, to } = tween;
     (Object.keys(scene) as SceneKey[]).forEach((k) => { scene[k] = lerp(from[k], to[k], e); }); (Object.keys(pose) as (keyof Pose)[]).forEach((k) => { pose[k] = lerp(from[k], to[k], e); });
     if (tween.t >= 1) tween = null; sync();
   }

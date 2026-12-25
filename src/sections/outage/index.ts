@@ -1,7 +1,7 @@
 import './outage.css';
 import { Object3D } from 'three';
 import { approach } from '../../core/math';
-import type { FrameInfo, Section, SectionContext } from '../../core/types';
+import type { Section, SectionContext, SectionFrame } from '../../core/types';
 import { random } from '../../model/geo';
 import { createWiring, type Device } from './wiring';
 
@@ -30,9 +30,7 @@ const stars = Array.from({ length: 110 }, () => {
   return `<rect class="${over}" x="${x.toFixed(1)}%" y="${y.toFixed(1)}%" width="${s}" height="${s}" opacity="${rnd(0.35, 1).toFixed(2)}"/>`;
 }).join('');
 
-let update: (info: FrameInfo, ctx: SectionContext) => void = () => {};
-
-function mount(ctx: SectionContext) {
+function mount(ctx: SectionContext): SectionFrame {
   const { el, store, house } = ctx, $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
   const button = $<HTMLButtonElement>('.btn'), note = $('.note'), layer = $('.outage__tags'), wiring = createWiring(ctx.extras), wire = wiring.uniforms;
   const tags: Tag[] = [...layer.querySelectorAll<HTMLElement>('.tag')].map((t) => {
@@ -40,6 +38,7 @@ function mount(ctx: SectionContext) {
     house.anchors[name].getWorldPosition(pin.position); pin.position.y += RISE[name]; ctx.extras.add(pin);
     return { el: t, name, pin, width: 0, x: 0, y: 0, at: '', lead: -1, flip: false };
   });
+  const tagOf = (name: Tag['name']) => tags.find((t) => t.name === name)!, battery = tagOf('battery'), fridge = tagOf('fridge');
   const measure = () => tags.forEach((t) => { t.width = t.el.offsetWidth; });
   let off = false, since = 0;
 
@@ -48,8 +47,8 @@ function mount(ctx: SectionContext) {
     el.classList.toggle('is-off', off);
     button.textContent = copy.button; note.textContent = message;
     note.classList.toggle('note--on', off);
-    tags[0].el.textContent = copy.battery; tags[0].el.classList.toggle('tag--on', off);
-    tags[0].width = tags[0].el.offsetWidth;
+    battery.el.textContent = copy.battery; battery.el.classList.toggle('tag--on', off);
+    battery.width = battery.el.offsetWidth;
   }
   function press() {
     off = !off; since = 0;
@@ -69,7 +68,7 @@ function mount(ctx: SectionContext) {
   document.fonts.ready.then(measure); addEventListener('resize', measure);
   render(COPY.start);
 
-  update = ({ weight, dt, reducedMotion }) => {
+  return ({ weight, dt, reducedMotion }) => {
     if (weight < 0.06) leave();
     since += dt;
 
@@ -79,11 +78,11 @@ function mount(ctx: SectionContext) {
     if (!reducedMotion) wire.uPulse.value = (wire.uPulse.value + dt * 0.42) % 0.55;
 
     const near = weight > 0.9;
-    if (!near && tags[0].el.hidden) return;
+    if (!near && battery.el.hidden) return;
     const box = layer.getBoundingClientRect(), ridge = ctx.project(house.anchors.ridge).y, top = ridge + (innerHeight < 500 ? 58 : -FIRST); // on a phone held sideways they stand on the roof
     for (const t of tags) { const p = ctx.project(t.pin); t.x = p.x; t.y = p.y; }
     // Turned by hand so far that the walls hide the room: the labels wait until the house turns back
-    const facing = tags[1].x - tags[0].x > (tags[0].y - ridge) * 0.43;
+    const facing = fridge.x - battery.x > (battery.y - ridge) * 0.43;
     for (const t of tags) {
       // The rightmost label takes the lowest step, so no leader line runs through another label
       let row = 0; for (const o of tags) if (o !== t && o.x > t.x) row++;
@@ -112,12 +111,11 @@ export const outage: Section = {
       </div>
       <div class="outage__house" data-slot></div>
       <div class="outage__control">
-        <button class="btn" type="button"></button>
-        <p class="note" role="status"></p>
+        <button class="btn" type="button">${COPY.on.button}</button>
+        <p class="note" role="status">${COPY.start}</p>
         <p class="outage__small">Батарея є в пакеті «Автономний». На скільки вистачить заряду, залежить від її ємності та&nbsp;ввімкнених приладів.</p>
       </div>
       <div class="outage__tags" aria-hidden="true"><span class="tag tag--lead" data-at="battery" hidden></span>${DEVICES.map(([at, name]) => `<span class="tag tag--lead" data-at="${at}" hidden>${name}</span>`).join('')}</div>
     </div>`,
   mount,
-  frame: (info, ctx) => update(info, ctx),
 };
