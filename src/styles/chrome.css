@@ -15,6 +15,7 @@
 .site-footer { padding: 0 var(--bar); background: var(--sky-night); }
 .site-footer > * { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; min-height: 100px; }
 .site-footer .logo { color: var(--ink-night); }
+.site-footer__phone { padding: 11px 0; white-space: nowrap; }
 .site-footer a:last-child { margin-left: auto; padding: 11px 0; font-weight: 600; }
 
 /* No room for one row: the name and what we do, then the contacts */

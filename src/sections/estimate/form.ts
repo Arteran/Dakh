@@ -1,3 +1,4 @@
+import { CONTACTS } from '../../core/contacts';
 import { PACKAGES } from '../../core/packages';
 import type { AppStore, PanelCount } from '../../core/types';
 import { type EstimateRequest, submitEstimate } from './submit';
@@ -83,7 +84,7 @@ export function mountForm(root: HTMLElement, store: AppStore, onDone: (sentCount
     try {
       ({ sent } = await submitEstimate(request));
     } catch {
-      failure.textContent = 'Не вдалося надіслати. Спробуйте ще раз або зателефонуйте: [ТЕЛЕФОН].'; failure.hidden = false;
+      failure.textContent = `Не вдалося надіслати. Спробуйте ще раз або зателефонуйте: ${CONTACTS.phone}.`; failure.hidden = false;
       return;
     } finally {
       send.removeAttribute('aria-disabled'); send.textContent = 'Отримати розрахунок';
