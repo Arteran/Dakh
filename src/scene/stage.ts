@@ -263,8 +263,6 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, initia
     setChoices(next: Choices) {
       choices = next;
     },
-    /** Counters of the last drawn frame, for the model page. */
-    info: () => renderer?.info.render,
     dispose() {
       turntable.dispose();
       canvas.removeEventListener('webglcontextrestored', refreshShadows);

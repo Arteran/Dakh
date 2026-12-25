@@ -1,6 +1,20 @@
+# Dependencies
 node_modules
+
+# Build
 dist
-.vite
-.worktrees
-.shots
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+
+# Editors and systems
+.idea
+.vscode
 .DS_Store

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { ButtonLink } from '@/components/ui/Button';
 import { useSectionScene } from '@/hooks/useSectionScene';
 import { createHeroScene } from '@/scene/sections/hero/scene';
-import './hero.css';
+import './hero.scss';
 
 export function HeroSection() {
   const sunRef = useRef<HTMLDivElement>(null);

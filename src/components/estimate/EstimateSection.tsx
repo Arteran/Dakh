@@ -4,7 +4,7 @@ import { sectionView } from '@/constants/sections';
 import { useEstimateForm } from '@/hooks/useEstimateForm';
 import { useSectionScene } from '@/hooks/useSectionScene';
 import { createEstimateScene } from '@/scene/sections/estimate/scene';
-import './estimate.css';
+import './estimate.scss';
 import { EstimateForm } from './EstimateForm';
 import { EstimateResult } from './EstimateResult';
 

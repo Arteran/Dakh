@@ -7,7 +7,7 @@ import { createPackagesScene } from '@/scene/sections/packages/scene';
 import { LoadIcon } from './LoadIcon';
 import { PackageChoice } from './PackageChoice';
 import { PackageOffer } from './PackageOffer';
-import './packages.css';
+import './packages.scss';
 import { PackageStory } from './PackageStory';
 
 export function PackagesSection() {

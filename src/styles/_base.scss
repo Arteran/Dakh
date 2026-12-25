@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 *,
 *::before,
 *::after {
@@ -35,8 +37,7 @@ a {
   text-decoration-thickness: 1px;
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  @include focus-ring;
 }
 ::selection {
   background: var(--sun);
@@ -49,10 +50,11 @@ section {
   padding: var(--s7) var(--page);
   display: grid;
   align-items: center;
-}
-section > * {
-  position: relative;
-  z-index: 2;
+
+  > * {
+    position: relative;
+    z-index: 2;
+  }
 }
 /* For screen readers only */
 .sr {
@@ -71,14 +73,14 @@ section > * {
   min-height: clamp(330px, 92vw, 540px);
   cursor: grab;
   touch-action: pan-y;
-}
-[data-slot]:active {
-  cursor: grabbing;
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 h1,
-h2,
-h3 {
+h2 {
   margin: 0 0 var(--s4);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -92,11 +94,6 @@ h1 {
 }
 h2 {
   font-size: var(--fs-h2);
-}
-h3 {
-  font-size: var(--fs-h3);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
 }
 
 /* The day as one continuous sky: each section starts with the colour the previous one ended with.
@@ -116,9 +113,8 @@ h3 {
    --sunset scales it as a whole: a phone has no room for the full one */
 :root {
   --sunset: 1;
-}
-@media (max-width: 700px), (max-width: 960px) and (orientation: portrait) {
-  :root {
+
+  @include stacked {
     --sunset: 0.45;
   }
 }
@@ -147,20 +143,6 @@ h3 {
 #estimate {
   background: linear-gradient(in oklab, var(--sky-deep), var(--sky-night));
   background-color: var(--sky-night);
-}
-
-/* Lead-ins of ?only=<id>: the sky the previous section leaves behind */
-.lead-in {
-  min-height: 70svh;
-}
-.lead-in-hero {
-  background: linear-gradient(in oklab, var(--sky-dawn), var(--sky-morning));
-}
-.lead-in-packages {
-  background: linear-gradient(in oklab, var(--sky-noon), var(--sky-haze) 70%, var(--sky-sunset));
-}
-.lead-in-outage {
-  background: var(--sky-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -25,7 +25,6 @@
   --fs-lead: clamp(18px, 1.5vw, 21px);
   --fs-l: 21px;
   --fs-time: clamp(22px, 2vw, 28px);
-  --fs-h3: clamp(24px, 2.2vw, 30px);
   --fs-h2: clamp(34px, 4.5vw, 62px);
   --fs-h1: clamp(42px, 6.6vw, 96px);
 
@@ -45,8 +44,7 @@
 }
 
 /* Colours by role. Components use only these, so they follow the time of day on their own */
-:root,
-[data-theme='day'] {
+:root {
   --text: var(--ink);
   --text-soft: #36425e;
   --line: #4b5a78;
@@ -64,7 +62,6 @@
   --tag: var(--ink);
   --tag-text: #ffffff;
 }
-[data-theme='night'],
 #outage,
 #estimate,
 .site-footer {
@@ -84,10 +81,6 @@
   --btn-hover: var(--sun-light);
   --tag: var(--ink-night);
   --tag-text: var(--ink);
-}
-[data-theme],
-#outage,
-#estimate,
-.site-footer {
+
   color: var(--text);
 }

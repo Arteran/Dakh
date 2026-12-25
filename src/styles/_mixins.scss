@@ -1,0 +1,37 @@
+@mixin phone {
+  @media (max-width: 700px) {
+    @content;
+  }
+}
+
+/* One column: phones, and tablets held upright */
+@mixin stacked {
+  @media (max-width: 700px), (max-width: 960px) and (orientation: portrait) {
+    @content;
+  }
+}
+
+/* A phone held sideways: the house has to fit the height of the screen */
+@mixin sideways($width: 700px) {
+  @media (max-height: 500px) and (max-width: $width) {
+    @content;
+  }
+}
+
+/* A small muted line under a longer text */
+@mixin small-print {
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-s);
+  color: var(--text-soft);
+}
+
+@mixin focus-ring($offset: 3px) {
+  outline: 3px solid var(--focus);
+  outline-offset: $offset;
+}
+
+/* A shape drawn over the element */
+@mixin mark {
+  content: '';
+  position: absolute;
+}

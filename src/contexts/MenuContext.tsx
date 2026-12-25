@@ -7,7 +7,7 @@ interface MenuContextType {
   closeMenu: () => void;
 }
 
-/** Wider than this the links are always visible, see layout.css. */
+/** Wider than this the links are always visible, see layout.scss. */
 const WIDE_SCREEN = '(min-width: 701px)';
 
 const MenuContext = createContext<MenuContextType | null>(null);

@@ -1,0 +1,158 @@
+@use '@/styles/mixins' as *;
+
+#outage {
+  --glow-x: 68%;
+  position: relative;
+
+  /* The sky above the district: with power a warm glow hangs over the houses, without it the stars come out.
+     Both layers lie under the 3D canvas and fade towards the neighbouring sections */
+  &::before {
+    @include mark;
+    inset: calc(200px * var(--sunset)) 0 0;
+    pointer-events: none;
+    background: radial-gradient(
+      56% 46% at var(--glow-x) 50%,
+      color-mix(in oklab, var(--sky-ember) 42%, transparent),
+      transparent
+    );
+    transition: opacity 1.3s linear;
+  }
+  .outage__stars {
+    position: absolute;
+    z-index: 0;
+    inset: calc(190px * var(--sunset)) 0 0;
+    width: 100%;
+    height: calc(100% - 190px * var(--sunset));
+    pointer-events: none;
+    opacity: 0;
+    background: color-mix(in oklab, var(--sky-night) 62%, transparent);
+    mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent);
+    transition: opacity 1.5s linear;
+
+    .wide {
+      display: none;
+    }
+  }
+  &.is-off {
+    &::before {
+      opacity: 0;
+    }
+    .outage__stars {
+      opacity: 1;
+      transition-delay: 0.35s;
+    }
+  }
+
+  .outage__grid {
+    position: relative;
+    display: grid;
+    column-gap: var(--s5);
+    align-items: start;
+    grid-template: 'text house' 1fr 'control house' 1fr / minmax(0, 5fr) minmax(0, 8fr);
+  }
+  .outage__text {
+    grid-area: text;
+    align-self: end;
+  }
+  .lead {
+    max-width: 390px;
+  }
+  .outage__control {
+    grid-area: control;
+    max-width: 390px;
+    padding-top: var(--s3);
+  }
+  .outage__house {
+    grid-area: house;
+    min-height: 0;
+    height: clamp(380px, 78svh, 760px);
+  }
+  .btn {
+    min-width: min(100%, 292px);
+  }
+  .note {
+    margin-top: var(--s4);
+    text-wrap: pretty;
+  }
+  .outage__small {
+    @include small-print;
+    padding-left: 24px;
+    max-width: 31em;
+    text-wrap: pretty;
+  }
+
+  /* Labels are flags: the pole stands on the device, the text flies to the right of it */
+  .outage__tags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .tag {
+    /* How far a label that fits on neither side of its pole slides back onto the screen */
+    --shift: 0px;
+    translate: calc(-1px - var(--shift)) calc(-100% - var(--lead));
+    white-space: nowrap;
+    max-width: none;
+
+    &::before {
+      left: var(--shift);
+    }
+    &::after {
+      left: calc(var(--shift) - 2.5px);
+      top: calc(100% + var(--lead) - 3.5px);
+      width: 7px;
+      height: 7px;
+      box-shadow: none;
+    }
+    &[data-flipped] {
+      translate: calc(1px - 100%) calc(-100% - var(--lead));
+
+      &::before {
+        left: auto;
+        right: 0;
+      }
+      &::after {
+        left: auto;
+        right: -2.5px;
+      }
+    }
+  }
+
+  @include stacked {
+    --glow-x: 50%;
+
+    .outage__stars {
+      .wide {
+        display: inline;
+      }
+      .tall {
+        display: none;
+      }
+    }
+    .outage__grid {
+      grid-template: 'text' 'house' 'control' / minmax(0, 1fr);
+    }
+    /* Room for four labels above the house, and the button right under it: both fit on one screen */
+    .outage__house {
+      height: calc(300px + 39vw);
+      margin: 0 calc(var(--page) * -1) calc(16vw - 134px);
+    }
+    .outage__control {
+      padding-top: 0;
+      max-width: none;
+    }
+    .lead {
+      max-width: 34em;
+    }
+    .btn {
+      width: 100%;
+    }
+  }
+  /* The labels stand on the roof there, so they need no room above it */
+  @include sideways {
+    .outage__house {
+      height: 84svh;
+      margin-block: 24px 40px;
+    }
+  }
+}

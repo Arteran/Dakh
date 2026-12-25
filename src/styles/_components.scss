@@ -1,0 +1,278 @@
+@use 'mixins' as *;
+
+.lead {
+  margin: 0 0 var(--s4);
+  max-width: 34em;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.time {
+  margin: 0 0 var(--s3);
+  font-size: var(--fs-time);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A slanted edge between two colours. It rolls over the element when background-position goes to 0 0 */
+@mixin rolling($over, $under) {
+  background: linear-gradient(105deg, $over 50%, $under 50%) 100% 0 / 250% 100% no-repeat;
+}
+
+/* Button. By day it is dark like a panel and the sun rolls over it on hover; by night it is the light itself */
+.btn {
+  @include rolling(var(--btn-hover), var(--btn));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding: var(--s3) 28px;
+  border: 0;
+  border-radius: 0;
+  font: 700 var(--fs-m) / 1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--btn-text);
+  transition:
+    background-position 0.38s var(--ease),
+    color 0.2s,
+    translate 0.12s;
+
+  @media (hover: hover) {
+    &:hover {
+      background-position: 0 0;
+      color: var(--ink);
+    }
+  }
+  &:active {
+    translate: 0 3px;
+    background-position: 0 0;
+    color: var(--ink);
+  }
+  &--quiet {
+    --btn: transparent;
+    --btn-text: var(--text);
+    --btn-hover: var(--sun);
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  &[aria-disabled='true'] {
+    background: var(--off);
+    color: var(--off-text);
+    box-shadow: none;
+    translate: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Field: label, control, hint. aria-invalid="true" on the control turns the whole field into its error state */
+.field {
+  display: grid;
+  gap: 6px;
+
+  label {
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    min-height: var(--control);
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    font: 500 var(--fs-m) / 1.4 var(--font);
+    color: var(--text);
+    background: var(--field);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 0.15s;
+
+    &::placeholder {
+      color: var(--text-soft);
+      opacity: 1;
+    }
+    &:hover {
+      box-shadow: inset 0 0 0 2px var(--line);
+    }
+    &:focus-visible {
+      @include focus-ring(0);
+      box-shadow: none;
+    }
+    &[aria-invalid='true'] {
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+  }
+  &__hint {
+    margin: 0;
+    font-size: var(--fs-s);
+    color: var(--text-soft);
+  }
+  &:has([aria-invalid='true']) .field__hint {
+    color: var(--error);
+    font-weight: 600;
+  }
+}
+
+/* Choice: a large selectable row */
+.choices {
+  display: grid;
+  gap: var(--s3);
+}
+.choice {
+  @include rolling(var(--sun), var(--surface));
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 2px var(--s4);
+  align-items: center;
+  width: 100%;
+  min-height: 84px;
+  padding: 16px var(--s4);
+  border: 0;
+  border-radius: 0;
+  font: 400 var(--fs-m) / 1.4 var(--font);
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-position 0.45s var(--ease),
+    color 0.2s,
+    translate 0.12s;
+
+  &::before {
+    content: '';
+    width: 24px;
+    height: 24px;
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+  &__body {
+    min-width: 0;
+  }
+  &__title {
+    display: block;
+    font-size: var(--fs-l);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  &__value {
+    font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --surface: var(--surface-hover);
+    }
+  }
+  &:active {
+    translate: 0 2px;
+    --surface: var(--surface-hover);
+  }
+  &[aria-pressed='true'] {
+    background-position: 0 0;
+    color: var(--ink);
+
+    &::before {
+      box-shadow: none;
+      background: var(--ink) linear-gradient(var(--sun), var(--sun)) center / 10px 10px no-repeat;
+    }
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 24px 1fr;
+    column-gap: 16px;
+
+    &__value {
+      grid-column: 2;
+    }
+  }
+}
+
+/* Tag pinned to the model. Move it with transform: translate(x, y) where x, y is the pinned point;
+   the tag keeps itself above that point and draws the leader line */
+.tag {
+  --lead: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% calc(-100% - var(--lead));
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 12px;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tag-text);
+  background: var(--tag);
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    background-color 0.25s,
+    color 0.25s;
+
+  &--lead {
+    --lead: 44px;
+
+    &::before {
+      @include mark;
+      left: calc(50% - 1px);
+      top: 100%;
+      width: 2px;
+      height: var(--lead);
+      background: var(--tag);
+    }
+    &::after {
+      @include mark;
+      left: calc(50% - 4.5px);
+      top: calc(100% + var(--lead) - 4.5px);
+      width: 9px;
+      height: 9px;
+      background: var(--tag);
+      box-shadow: 0 0 0 1.5px var(--tag-text);
+      rotate: 45deg;
+    }
+  }
+  &--on {
+    --tag: var(--sun);
+    --tag-text: var(--ink);
+  }
+  &[hidden] {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Status line with a small lamp. Two lines are reserved so the layout does not jump when the text changes */
+.note {
+  position: relative;
+  margin: var(--s3) 0 0;
+  min-height: 3em;
+  max-width: 30em;
+  padding-left: 24px;
+
+  &::before {
+    @include mark;
+    left: 0;
+    top: 0.42em;
+    width: 11px;
+    height: 11px;
+    box-shadow: inset 0 0 0 2px var(--text-soft);
+  }
+  &--on::before {
+    background: var(--sun);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  &--error {
+    color: var(--error);
+    font-weight: 600;
+
+    &::before {
+      background: var(--error);
+      box-shadow: none;
+    }
+  }
+  &:empty::before {
+    display: none;
+  }
+}
