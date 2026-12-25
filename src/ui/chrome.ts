@@ -27,10 +27,14 @@ function addMenu(header: HTMLElement) {
   const set = (open: boolean) => {
     header.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open)); button.textContent = open ? 'Закрити' : 'Меню';
+    // The page behind the open menu is only seen: no scroll (see chrome.css), no focus
+    document.querySelectorAll<HTMLElement>('main, .site-footer').forEach((el) => { el.inert = open; });
   };
   set(false);
   button.addEventListener('click', () => set(!header.classList.contains('is-open')));
   header.querySelector('nav')!.addEventListener('click', () => set(false));
   header.addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('is-open')) { set(false); button.focus(); } });
-  document.addEventListener('pointerdown', (e) => { if (!header.contains(e.target as Node)) set(false); });
+  // The shade over the page belongs to the header, so a tap on it is a tap on the header itself
+  header.addEventListener('click', (e) => { if (e.target === header) set(false); });
+  matchMedia('(min-width: 701px)').addEventListener('change', () => set(false));
 }

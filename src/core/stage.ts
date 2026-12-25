@@ -143,7 +143,10 @@ export function createStage(canvas: HTMLCanvasElement, house: HouseModel, store:
     settle(dt);
     // Where the slots stand when the house leaves one and reaches the other
     const from = a.y + way * H, to = b.y - (1 - way) * H;
-    const y = way === 0 ? a.y : way === 1 ? b.y : from + H * drift(way, (to - from) / H), scale = lerp(a.scale, b.scale, t) * v.zoom;
+    const scale = lerp(a.scale, b.scale, t) * v.zoom, half = (FIT.height / 2) * scale, gone = from + half, comes = to - half;
+    // On a phone one slot may leave the screen before the next one enters: then the house goes with the first and comes with the second,
+    // instead of flying over the text between them
+    const y = way === 0 ? a.y : way === 1 ? b.y : gone < comes ? (way * H < (gone + comes) / 2 ? a.y : b.y) : from + H * drift(way, (to - from) / H);
     aim(lerp(a.x, b.x, t), y, scale);
 
     light.set(v.hour);

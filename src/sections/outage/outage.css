@@ -3,13 +3,13 @@
 /* The sky above the district: with power a warm glow hangs over the houses, without it the stars come out.
    Both layers lie under the 3D canvas and fade towards the neighbouring sections */
 #outage::before {
-  content: ''; position: absolute; inset: 200px 0 0; pointer-events: none;
+  content: ''; position: absolute; inset: calc(200px * var(--sunset)) 0 0; pointer-events: none;
   background: radial-gradient(56% 46% at var(--glow-x) 50%, color-mix(in oklab, var(--sky-ember) 42%, transparent), transparent);
   transition: opacity 1.3s linear;
 }
 #outage.is-off::before { opacity: 0; }
 #outage .outage__stars {
-  position: absolute; z-index: 0; inset: 190px 0 0; width: 100%; height: calc(100% - 190px); pointer-events: none; opacity: 0;
+  position: absolute; z-index: 0; inset: calc(190px * var(--sunset)) 0 0; width: 100%; height: calc(100% - 190px * var(--sunset)); pointer-events: none; opacity: 0;
   background: color-mix(in oklab, var(--sky-night) 62%, transparent);
   mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent);
   transition: opacity 1.5s linear;
