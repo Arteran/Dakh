@@ -1,0 +1,185 @@
+#panels .panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+#panels h2 {
+  margin-bottom: var(--s4);
+}
+#panels .lead {
+  margin: 0;
+}
+#panels .panels__slot {
+  position: relative;
+}
+/* Both tags lean away from the roof, so they do not cover the slope they name. --pin is the leader's place on the tag */
+#panels .tag {
+  /* The point stands a little below the anchor, inside the cell */
+  margin-top: 1em;
+  translate: calc(var(--pin) * -1) calc(-100% - var(--lead));
+}
+#panels .tag::before {
+  left: calc(var(--pin) - 1px);
+}
+#panels .tag::after {
+  left: calc(var(--pin) - 4.5px);
+}
+#panels [data-tag='north'] {
+  --pin: 86%;
+}
+#panels [data-tag='south'] {
+  --pin: 14%;
+}
+
+/* The sun of the day: slider, hours and the light of both slopes share one axis */
+#panels .panels__day {
+  --knob: 40px;
+  --at: 0.25;
+  max-width: 34em;
+}
+#panels .panels__day label {
+  display: block;
+  font-weight: 700;
+}
+#panels .panels__axis {
+  position: relative;
+}
+#panels input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#panels input:active {
+  cursor: grabbing;
+}
+#panels input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--text);
+}
+#panels input::-moz-range-track {
+  height: 2px;
+  background: var(--text);
+}
+#panels input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  margin-top: calc(1px - var(--knob) / 2);
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--sun);
+  transition: background-color 0.2s;
+}
+#panels input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--sun);
+}
+#panels input:hover::-webkit-slider-thumb {
+  background: var(--sun-light);
+}
+/* The focus ring goes around the sun: around the whole slider it would cross the hours */
+#panels input:focus-visible {
+  outline: none;
+}
+#panels input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+#panels input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+#panels .panels__hours,
+#panels .panels__strips {
+  margin-inline: calc(var(--knob) / 2);
+}
+#panels .panels__hours {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+}
+#panels .panels__hours span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+#panels .panels__strips {
+  position: relative;
+  margin-top: var(--s3);
+}
+#panels .panels__strips p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  margin: 0 0 4px;
+  font-size: var(--fs-s);
+}
+#panels .panels__strips i {
+  display: block;
+  height: 16px;
+  margin-bottom: var(--s3);
+  position: relative;
+}
+/* Where the sun is now, on both strips */
+#panels .panels__strips i::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--at) * 100% - 2px);
+  width: 4px;
+  background: var(--text);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+@media (min-width: 900px) {
+  /* The text column is exactly as wide as the two lines of the heading; the house takes everything else and a part of the margin */
+  #panels .panels {
+    grid-template-columns: minmax(0, calc(var(--fs-h2) * 9)) minmax(0, 1fr);
+    gap: var(--s5) var(--s4);
+  }
+  #panels .panels__text {
+    align-self: end;
+  }
+  #panels .panels__day {
+    align-self: start;
+  }
+  #panels .panels__slot {
+    grid-area: 1 / 2 / 3 / 3;
+    height: min(80svh, 760px);
+    align-self: center;
+    margin-right: calc(var(--page) * -0.6);
+  }
+}
+@media (max-width: 899px) {
+  /* A slot of the island's own proportions keeps the heading on screen when the house is centred */
+  #panels .panels {
+    gap: var(--s2);
+  }
+  #panels .panels__slot {
+    min-height: 0;
+    height: 86vw;
+  }
+}
+@media (min-width: 500px) and (max-width: 899px) {
+  #panels .panels__slot {
+    height: 96vw;
+  }
+}
+/* A phone held sideways: the whole island fits the height of the screen */
+@media (max-height: 500px) and (max-width: 899px) {
+  #panels .panels__slot {
+    height: 96svh;
+  }
+}
