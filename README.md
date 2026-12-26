@@ -1,8 +1,21 @@
 # Дах
 
+
+
+https://github.com/user-attachments/assets/1e40431a-0df6-4e84-9913-0e00a980fcef
+
+
+
 Односторінковий сайт для компанії, яка ставить сонячні станції на приватні будинки. Скрол проводить один день над 3D-будинком, від світанку до ночі: відвідувач бачить, як працюють панелі, обирає пакет, вимикає світло в районі й замовляє розрахунок.
 
-React, TypeScript, Three.js, SCSS, Vite.
+## Технології
+
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/three.js-black?style=for-the-badge&logo=threedotjs&logoColor=white)
+![Sass](https://img.shields.io/badge/sass-CC6699?style=for-the-badge&logo=sass&logoColor=white)
+![React Hook Form](https://img.shields.io/badge/react_hook_form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)
+![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
 
 ## Запуск
 
